@@ -580,8 +580,8 @@ static void yynoreturn yy_fatal_error ( const char* msg , yyscan_t yyscanner );
 	yyg->yy_hold_char = *yy_cp; \
 	*yy_cp = '\0'; \
 	yyg->yy_c_buf_p = yy_cp;
-#define YY_NUM_RULES 48
-#define YY_END_OF_BUFFER 49
+#define YY_NUM_RULES 49
+#define YY_END_OF_BUFFER 50
 /* This struct is not used in this scanner,
    but its presence is necessary. */
 struct yy_trans_info
@@ -592,29 +592,29 @@ struct yy_trans_info
 static const flex_int16_t yy_accept[214] =
     {   0,
         0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-       49,   47,   27,   28,   27,    8,    1,   44,   45,   35,
-       47,   30,   36,   47,   37,   37,   29,   46,   35,   35,
-       42,   43,   31,   32,   28,   47,    3,    2,    6,    7,
-        6,    9,   21,   20,   23,   26,   48,   28,   35,   36,
-       37,   36,    0,    4,    1,   36,    0,    0,   38,    0,
-        0,   35,   35,   28,    0,    0,    5,    9,   18,    0,
+       50,   48,   28,   29,   28,    8,    1,   45,   46,   36,
+       48,   31,   37,   48,   38,   38,   30,   47,   36,   36,
+       43,   44,   32,   33,   29,   48,    3,    2,    6,    7,
+        6,    9,   21,   20,   23,   27,   26,   29,   36,   37,
+       38,   37,    0,    4,    1,   37,    0,    0,   39,    0,
+        0,   36,   36,   29,    0,    0,    5,    9,   18,    0,
        17,   10,   11,   16,   12,   13,   14,   15,   23,   25,
-       24,    0,   36,   36,    0,   39,    0,   36,   38,   40,
-       41,   35,   35,    0,    0,    0,   36,   39,   39,   40,
+       24,    0,   37,   37,    0,   40,    0,   37,   39,   41,
+       42,   36,   36,    0,    0,    0,   37,   40,   40,   41,
 
-       40,   41,   41,   35,   33,    0,   19,   39,   39,   40,
-       40,   41,   41,   34,    0,   39,   40,   41,    0,   39,
-       40,   41,    0,   39,   40,   41,    0,   39,   40,   41,
-        0,   39,   40,   41,   22,   39,   40,   41,   39,   40,
-       41,   39,   40,   41,   39,   40,   41,   39,   40,   41,
-       39,   40,   41,   39,   40,   41,   39,   40,   41,   39,
-       40,   39,   40,   39,   40,   39,   40,   39,   40,   39,
-       39,   39,   39,   39,   39,   39,   39,   39,   39,   39,
-       39,   39,   39,   39,   39,   39,   39,   39,   39,   39,
-       39,   39,   39,   39,   39,   39,   39,   39,   39,   39,
+       41,   42,   42,   36,   34,    0,   19,   40,   40,   41,
+       41,   42,   42,   35,    0,   40,   41,   42,    0,   40,
+       41,   42,    0,   40,   41,   42,    0,   40,   41,   42,
+        0,   40,   41,   42,   22,   40,   41,   42,   40,   41,
+       42,   40,   41,   42,   40,   41,   42,   40,   41,   42,
+       40,   41,   42,   40,   41,   42,   40,   41,   42,   40,
+       41,   40,   41,   40,   41,   40,   41,   40,   41,   40,
+       40,   40,   40,   40,   40,   40,   40,   40,   40,   40,
+       40,   40,   40,   40,   40,   40,   40,   40,   40,   40,
+       40,   40,   40,   40,   40,   40,   40,   40,   40,   40,
 
-       39,   39,   39,   39,   39,   39,   39,   39,   39,   39,
-       39,   39,    0
+       40,   40,   40,   40,   40,   40,   40,   40,   40,   40,
+       40,   40,    0
     } ;
 
 static const YY_CHAR yy_ec[256] =
@@ -874,11 +874,11 @@ static const flex_int16_t yy_chk[666] =
     } ;
 
 /* Table of booleans, true if rule could match eol. */
-static const flex_int32_t yy_rule_can_match_eol[49] =
+static const flex_int32_t yy_rule_can_match_eol[50] =
     {   0,
 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 0, 0, 0, 0, 0,     };
+    0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,     };
 
 /* The intent behind this definition is that it'll catch
  * any uses of REJECT which flex missed.
@@ -1432,6 +1432,11 @@ YY_RULE_SETUP
 case 26:
 YY_RULE_SETUP
 #line 123 "scanner.l"
+{ libconfig_scanctx_append_char(yyextra, '\\'); }
+	YY_BREAK
+case 27:
+YY_RULE_SETUP
+#line 124 "scanner.l"
 {
   const char *error = NULL;
   const char *path = libconfig_scanctx_take_string(yyextra);
@@ -1455,60 +1460,60 @@ YY_RULE_SETUP
   BEGIN INITIAL;
 }
 	YY_BREAK
-case 27:
-/* rule 27 can match eol */
-YY_RULE_SETUP
-#line 146 "scanner.l"
-{ /* ignore */ }
-	YY_BREAK
 case 28:
+/* rule 28 can match eol */
 YY_RULE_SETUP
 #line 147 "scanner.l"
 { /* ignore */ }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 149 "scanner.l"
-{ return(TOK_EQUALS); }
+#line 148 "scanner.l"
+{ /* ignore */ }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
 #line 150 "scanner.l"
-{ return(TOK_COMMA); }
+{ return(TOK_EQUALS); }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
 #line 151 "scanner.l"
-{ return(TOK_GROUP_START); }
+{ return(TOK_COMMA); }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
 #line 152 "scanner.l"
-{ return(TOK_GROUP_END); }
+{ return(TOK_GROUP_START); }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
 #line 153 "scanner.l"
-{ yylval->ival = 1; return(TOK_BOOLEAN); }
+{ return(TOK_GROUP_END); }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
 #line 154 "scanner.l"
-{ yylval->ival = 0; return(TOK_BOOLEAN); }
+{ yylval->ival = 1; return(TOK_BOOLEAN); }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
 #line 155 "scanner.l"
-{ yylval->sval = yytext; return(TOK_NAME); }
+{ yylval->ival = 0; return(TOK_BOOLEAN); }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
 #line 156 "scanner.l"
-{ yylval->fval = libconfig_parse_double(yytext, yyextra->locale); return(TOK_FLOAT); }
+{ yylval->sval = yytext; return(TOK_NAME); }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
 #line 157 "scanner.l"
+{ yylval->fval = libconfig_parse_double(yytext, yyextra->locale); return(TOK_FLOAT); }
+	YY_BREAK
+case 38:
+YY_RULE_SETUP
+#line 158 "scanner.l"
 {
                     long long llval;
                     int is_long;
@@ -1528,9 +1533,9 @@ YY_RULE_SETUP
                     }
                   }
 	YY_BREAK
-case 38:
+case 39:
 YY_RULE_SETUP
-#line 175 "scanner.l"
+#line 176 "scanner.l"
 {
                     int is_long;
 
@@ -1541,9 +1546,9 @@ YY_RULE_SETUP
                     return(TOK_INTEGER64);
                   }
 	YY_BREAK
-case 39:
+case 40:
 YY_RULE_SETUP
-#line 184 "scanner.l"
+#line 185 "scanner.l"
 {
                     long long llval;
                     int is_long;
@@ -1563,9 +1568,9 @@ YY_RULE_SETUP
                     }
                   }
 	YY_BREAK
-case 40:
+case 41:
 YY_RULE_SETUP
-#line 202 "scanner.l"
+#line 203 "scanner.l"
 {
                     long long llval;
                     int is_long;
@@ -1585,9 +1590,9 @@ YY_RULE_SETUP
                     }
                   }
 	YY_BREAK
-case 41:
+case 42:
 YY_RULE_SETUP
-#line 220 "scanner.l"
+#line 221 "scanner.l"
 {
                     long long llval;
                     int is_long;
@@ -1608,34 +1613,34 @@ YY_RULE_SETUP
                     }
                   }
 	YY_BREAK
-case 42:
-YY_RULE_SETUP
-#line 239 "scanner.l"
-{ return(TOK_ARRAY_START); }
-	YY_BREAK
 case 43:
 YY_RULE_SETUP
 #line 240 "scanner.l"
-{ return(TOK_ARRAY_END); }
+{ return(TOK_ARRAY_START); }
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
 #line 241 "scanner.l"
-{ return(TOK_LIST_START); }
+{ return(TOK_ARRAY_END); }
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
 #line 242 "scanner.l"
-{ return(TOK_LIST_END); }
+{ return(TOK_LIST_START); }
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
 #line 243 "scanner.l"
-{ return(TOK_SEMICOLON); }
+{ return(TOK_LIST_END); }
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
 #line 244 "scanner.l"
+{ return(TOK_SEMICOLON); }
+	YY_BREAK
+case 48:
+YY_RULE_SETUP
+#line 245 "scanner.l"
 { return(TOK_GARBAGE); }
 	YY_BREAK
 case YY_STATE_EOF(INITIAL):
@@ -1643,7 +1648,7 @@ case YY_STATE_EOF(SINGLE_LINE_COMMENT):
 case YY_STATE_EOF(MULTI_LINE_COMMENT):
 case YY_STATE_EOF(STRING):
 case YY_STATE_EOF(INCLUDE):
-#line 246 "scanner.l"
+#line 247 "scanner.l"
 {
   const char *error = NULL;
   FILE *fp;
@@ -1698,12 +1703,12 @@ case YY_STATE_EOF(INCLUDE):
   }
 }
 	YY_BREAK
-case 48:
+case 49:
 YY_RULE_SETUP
-#line 300 "scanner.l"
+#line 301 "scanner.l"
 ECHO;
 	YY_BREAK
-#line 1707 "scanner.c"
+#line 1712 "scanner.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -2832,7 +2837,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 300 "scanner.l"
+#line 301 "scanner.l"
 
 
 static int libconfig_yyread(char *buf, int max_size, FILE *input)
