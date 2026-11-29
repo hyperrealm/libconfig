@@ -35,8 +35,16 @@ target_link_libraries(config_read_fuzzer PRIVATE
         $ENV{LIB_FUZZING_ENGINE}
 )
 
+add_executable(config_api_fuzzer fuzz_config_api.c)
+
+target_link_libraries(config_api_fuzzer PRIVATE
+        ${libname}
+        $ENV{LIB_FUZZING_ENGINE}
+)
+
 if (DEFINED ENV{OUT})
     install(TARGETS config_read_fuzzer DESTINATION $ENV{OUT})
+    install(TARGETS config_api_fuzzer DESTINATION $ENV{OUT})
 else()
     message(WARNING "Cannot install if $OUT is not defined!")
 endif()
