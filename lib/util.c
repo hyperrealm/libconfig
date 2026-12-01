@@ -182,14 +182,33 @@ int libconfig_parse_integer(const char *s, int base, long long *val,
   int errsave = errno;
 
   errno = 0;
-  *val = strtoll(s, &endptr, base);
 
-  /* Only unsuffixed non-decimal values use 32-bit signed interpretation. */
-  if((base != 10) && (*endptr != 'L')
-     && (*val > INT32_MAX) && (*val <= UINT32_MAX))
-    *val = (long long)(int)*val;
+  if(base == 10)
+  {
+    *val = strtoll(s, &endptr, base);
+    *is_long = ((*val < INT32_MIN) || (*val > INT32_MAX));
+  }
+  else
+  {
+    /* The digits of a non-decimal value are a bit pattern rather than a
+       signed number, so read them as unsigned: a 64-bit pattern with the
+       high bit set is what config_write() emits for a negative value, and
+       strtoll() would report it as out of range. */
+    unsigned long long uval = strtoull(s, &endptr, base);
 
-  *is_long = ((*val < INT32_MIN) || (*val > INT32_MAX));
+    /* Only unsuffixed non-decimal values use 32-bit signed interpretation. */
+    if((*endptr != 'L') && (uval > (unsigned long long)INT32_MAX)
+       && (uval <= UINT32_MAX))
+    {
+      *val = (long long)(int)(unsigned int)uval;
+      *is_long = 0;
+    }
+    else
+    {
+      *val = (long long)uval;
+      *is_long = (uval > (unsigned long long)INT32_MAX);
+    }
+  }
 
   /* Check for trailing L's. */
   while(!errno && *endptr == 'L')

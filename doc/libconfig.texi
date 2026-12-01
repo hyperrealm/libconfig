@@ -557,7 +557,7 @@ will always be parsed as a 32-bit integer, while a binary value with
 33 to 64 digits @i{or} with a trailing `L' will always be parsed as a
 64-bit integer. Similarly, an octal value with 10 or less digits and
 no trailing `L' will always be parsed as a 32-bit integer, while an
-octal value with 11 to 21 digits @i{or} with a trailing `L' will
+octal value with 11 to 22 digits @i{or} with a trailing `L' will
 always be parsed as a 64-bit integer.  And finally, a hexadecimal
 value with 8 or less digits and no trailing `L' will always be parsed
 as a 32-bit integer, while a hexadecimal value with 9 to 16 digits
