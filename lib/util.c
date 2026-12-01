@@ -32,6 +32,7 @@
 #include "wincompat.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -180,16 +181,28 @@ int libconfig_parse_integer(const char *s, int base, long long *val,
 {
   char *endptr;
   int errsave = errno;
+  int wrapped = 0;
 
   errno = 0;
-  *val = strtoll(s, &endptr, base);
+
+  if(base == 10)
+    *val = strtoll(s, &endptr, base);
+  else
+  {
+    /* A non-decimal value is a bit pattern, so a 64-bit one with the top bit
+       set is a negative number. This is how config_write() writes them. */
+    unsigned long long uval = strtoull(s, &endptr, base);
+
+    wrapped = (uval > LLONG_MAX);
+    *val = wrapped ? (-(long long)(~uval) - 1) : (long long)uval;
+  }
 
   /* Only unsuffixed non-decimal values use 32-bit signed interpretation. */
   if((base != 10) && (*endptr != 'L')
      && (*val > INT32_MAX) && (*val <= UINT32_MAX))
     *val = (long long)(int)*val;
 
-  *is_long = ((*val < INT32_MIN) || (*val > INT32_MAX));
+  *is_long = (wrapped || (*val < INT32_MIN) || (*val > INT32_MAX));
 
   /* Check for trailing L's. */
   while(!errno && *endptr == 'L')
