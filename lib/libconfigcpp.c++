@@ -92,6 +92,21 @@ ParseException::ParseException(const ParseException &other)
 
 // ---------------------------------------------------------------------------
 
+ParseException &ParseException::operator=(const ParseException &other)
+{
+  // Copy first so that self-assignment doesn't read the freed file name.
+  char *file = __safe_strdup(other._file);
+
+  ::free((void *)_file);
+  _file = file;
+  _line = other._line;
+  _error = other._error;
+
+  return(*this);
+}
+
+// ---------------------------------------------------------------------------
+
 ParseException::~ParseException() LIBCONFIGXX_NOEXCEPT
 {
   ::free((void *)_file);
