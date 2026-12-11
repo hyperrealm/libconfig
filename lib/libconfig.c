@@ -1396,7 +1396,8 @@ int config_setting_set_format(config_setting_t *setting, unsigned short format)
       && (setting->type != CONFIG_TYPE_INT64))
      || ((format != CONFIG_FORMAT_DEFAULT)
          && (format != CONFIG_FORMAT_HEX)
-         && (format != CONFIG_FORMAT_BIN)))
+         && (format != CONFIG_FORMAT_BIN)
+         && (format != CONFIG_FORMAT_OCT)))
     return(CONFIG_FALSE);
 
   setting->format = format;
