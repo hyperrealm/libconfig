@@ -139,6 +139,7 @@ class LIBCONFIGXX_API ParseException : public ConfigException
   ParseException(const char *file, int line, const char *error);
 
   ParseException(const ParseException &other);
+  ParseException& operator=(const ParseException &other);
 
   virtual ~ParseException() LIBCONFIGXX_NOEXCEPT;
 
