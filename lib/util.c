@@ -32,6 +32,7 @@
 #include "wincompat.h"
 
 #include <errno.h>
+#include <float.h>
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -262,10 +263,20 @@ double libconfig_parse_double(const char *s,
                               const struct libconfig_locale *loc)
 {
 #ifdef LIBCONFIG_HAVE_C_LOCALE
-  return(strtod_l(s, NULL, loc->numeric));
+  double val = strtod_l(s, NULL, loc->numeric);
 #else
-  return(strtod(s, NULL));
+  double val = strtod(s, NULL);
 #endif
+
+  /* A literal too large for a double converts to infinity, which the
+     grammar has no syntax for, so config_write() would emit a value that no
+     longer parses. Keep the nearest representable value instead. */
+  if(val > DBL_MAX)
+    val = DBL_MAX;
+  else if(val < -DBL_MAX)
+    val = -DBL_MAX;
+
+  return(val);
 }
 
 /* ------------------------------------------------------------------------- */

@@ -1217,6 +1217,50 @@ TT_TEST(WriteLargeFloat)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(OverflowingFloatLiteral)
+{
+  static const char *inputs[] = { "v = 1e999;\n", "v = -1e999;\n" };
+  static const double expected[] =
+    { 1.7976931348623157e308, -1.7976931348623157e308 };
+  unsigned int i;
+
+  for(i = 0; i < sizeof(inputs) / sizeof(inputs[0]); ++i)
+  {
+    config_t cfg, restored;
+    double value = 0.0;
+    FILE *stream = tmpfile();
+    int ok;
+
+    TT_ASSERT_TRUE(stream != NULL);
+    if(!stream)
+      continue;
+
+    config_init(&cfg);
+    config_init(&restored);
+
+    TT_ASSERT_TRUE(config_read_string(&cfg, inputs[i]));
+    TT_EXPECT_TRUE(config_lookup_float(&cfg, "v", &value));
+    TT_EXPECT_TRUE(value == expected[i]);
+
+    config_write(&cfg, stream);
+    rewind(stream);
+    ok = config_read(&restored, stream);
+    TT_ASSERT_TRUE(ok);
+    if(ok)
+    {
+      value = 0.0;
+      TT_EXPECT_TRUE(config_lookup_float(&restored, "v", &value));
+      TT_EXPECT_TRUE(value == expected[i]);
+    }
+
+    fclose(stream);
+    config_destroy(&restored);
+    config_destroy(&cfg);
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+
 TT_TEST(AutoConvertFloatToInteger)
 {
   config_t cfg;
@@ -1445,6 +1489,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, BinaryIntegerRoundTrip);
   TT_SUITE_TEST(LibConfigTests, AutoConvertIntegerToFloat);
   TT_SUITE_TEST(LibConfigTests, WriteLargeFloat);
+  TT_SUITE_TEST(LibConfigTests, OverflowingFloatLiteral);
   TT_SUITE_TEST(LibConfigTests, AutoConvertFloatToInteger);
   TT_SUITE_TEST(LibConfigTests, SetterArgumentAliasing);
   TT_SUITE_TEST(LibConfigTests, NonAsciiSettingName);
