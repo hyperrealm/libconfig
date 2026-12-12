@@ -1135,6 +1135,105 @@ TT_TEST(BinaryIntegerRoundTrip)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(NonDecimalInt64RoundTrip)
+{
+  static const struct
+  {
+    const char *text;
+    long long value;
+  } cases[] = {
+    { "v = 0x8000000000000000L;", (-9223372036854775807LL - 1) },
+    { "v = 0xFFFFFFFFFFFFFFFFL;", -1LL },
+    { "v = 0xFFFFFFFFFFFFFFFF;", -1LL },
+    { "v = 0xFFFFFFFF00000000L;", -4294967296LL },
+    { "v = 0b1000000000000000000000000000000000000000000000000000000000000000;",
+      (-9223372036854775807LL - 1) },
+    { "v = 0b1111111111111111111111111111111111111111111111111111111111111111L;",
+      -1LL },
+    { "v = 0o1000000000000000000000;", (-9223372036854775807LL - 1) },
+    { "v = 0o1777777777777777777777L;", -1LL }
+  };
+  static const long long values[] = {
+    (-9223372036854775807LL - 1), -4294967296LL, -1LL, 0LL, 1LL,
+    9223372036854775807LL
+  };
+  static const unsigned short formats[] = {
+    CONFIG_FORMAT_HEX, CONFIG_FORMAT_BIN, CONFIG_FORMAT_OCT
+  };
+  unsigned int i, j;
+
+  for(i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+  {
+    config_t cfg;
+    config_setting_t *setting;
+
+    config_init(&cfg);
+    TT_ASSERT_TRUE(config_read_string(&cfg, cases[i].text));
+    setting = config_lookup(&cfg, "v");
+    TT_ASSERT_PTR_NE(setting, NULL);
+    if(setting)
+    {
+      TT_ASSERT_INT_EQ(config_setting_type(setting), CONFIG_TYPE_INT64);
+      TT_ASSERT_INT64_EQ(config_setting_get_int64(setting), cases[i].value);
+    }
+    config_destroy(&cfg);
+  }
+
+  /* Anything wider than 64 bits is still a parse error. */
+  {
+    config_t cfg;
+
+    config_init(&cfg);
+    TT_ASSERT_FALSE(config_read_string(&cfg, "v = 0o2000000000000000000000;"));
+    config_destroy(&cfg);
+  }
+
+  for(i = 0; i < sizeof(formats) / sizeof(formats[0]); ++i)
+  {
+    for(j = 0; j < sizeof(values) / sizeof(values[0]); ++j)
+    {
+      config_t cfg, restored;
+      config_setting_t *setting;
+      FILE *stream = tmpfile();
+      int ok;
+
+      TT_ASSERT_TRUE(stream != NULL);
+      if(!stream)
+        continue;
+
+      config_init(&cfg);
+      config_init(&restored);
+      config_set_default_format(&cfg, formats[i]);
+      setting = config_setting_add(config_root_setting(&cfg), "v",
+                                   CONFIG_TYPE_INT64);
+      TT_ASSERT_TRUE(config_setting_set_int64(setting, values[j]));
+
+      config_write(&cfg, stream);
+      rewind(stream);
+      ok = config_read(&restored, stream);
+      if(!ok)
+        printf("error: %s\n", config_error_text(&restored));
+      TT_ASSERT_TRUE(ok);
+      if(ok)
+      {
+        setting = config_lookup(&restored, "v");
+        TT_ASSERT_PTR_NE(setting, NULL);
+        if(setting)
+        {
+          TT_ASSERT_INT_EQ(config_setting_type(setting), CONFIG_TYPE_INT64);
+          TT_ASSERT_INT64_EQ(config_setting_get_int64(setting), values[j]);
+        }
+      }
+
+      fclose(stream);
+      config_destroy(&restored);
+      config_destroy(&cfg);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+
 TT_TEST(AutoConvertIntegerToFloat)
 {
   static const int values[] =
@@ -1487,6 +1586,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, NonDecimalInt64Suffix);
   TT_SUITE_TEST(LibConfigTests, BinaryAndHex);
   TT_SUITE_TEST(LibConfigTests, BinaryIntegerRoundTrip);
+  TT_SUITE_TEST(LibConfigTests, NonDecimalInt64RoundTrip);
   TT_SUITE_TEST(LibConfigTests, AutoConvertIntegerToFloat);
   TT_SUITE_TEST(LibConfigTests, WriteLargeFloat);
   TT_SUITE_TEST(LibConfigTests, OverflowingFloatLiteral);
