@@ -93,6 +93,20 @@ include_open ^[ \t]*@include[ \t]+\"
 <STRING>\\\"      { libconfig_scanctx_append_char(yyextra, '\"'); }
 <STRING>{hexchar} {
                     char c = (char)(strtol(yytext + 2, NULL, 16) & 0xFF);
+                    if(c == '\0')
+                    {
+                      /* A NUL byte cannot be represented in the
+                         C-string value; reject it instead of silently
+                         truncating the string at this point. */
+                      yyextra->config->error_text =
+                        "\\x00 is not allowed in strings";
+                      yyextra->config->error_file =
+                        libconfig_scanctx_current_filename(yyextra);
+                      yyextra->config->error_line =
+                        libconfig_yyget_lineno(yyscanner);
+                      BEGIN INITIAL;
+                      return(TOK_ERROR);
+                    }
                     libconfig_scanctx_append_char(yyextra, c);
                   }
 <STRING>\\        { libconfig_scanctx_append_char(yyextra, '\\'); }
