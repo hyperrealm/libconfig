@@ -608,6 +608,9 @@ int config_read_string(config_t *config, const char *str)
      end-of-buffer bytes, so anything longer can't be scanned safely. */
   if(strlen(str) > (size_t)(INT_MAX - 2))
   {
+    /* Match __config_read(): reading discards the previous
+       configuration even when this read fails. */
+    config_clear(config);
     config->error_text = __size_error;
     config->error_file = NULL;
     config->error_line = 0;
@@ -702,6 +705,9 @@ int config_read_file(config_t *config, const char *filename)
     if(stream != NULL)
       fclose(stream);
 
+    /* Match __config_read(): reading discards the previous
+       configuration even when the file cannot be opened. */
+    config_clear(config);
     config->error_text = __io_error;
     config->error_file = NULL;
     config->error_line = 0;
