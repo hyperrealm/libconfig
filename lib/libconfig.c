@@ -1262,6 +1262,12 @@ int config_setting_set_float(config_setting_t *setting, double value)
 {
   config_assert(setting != NULL);
 
+  /* Reject NaN and infinities: they cannot be written in a form the
+     parser can read back (the writer would emit "inf.0"/"nan.0").
+     This mirrors the parser-side clamp for overflowing literals. */
+  if((value != value) || (value > DBL_MAX) || (value < -DBL_MAX))
+    return(CONFIG_FALSE);
+
   switch(setting->type)
   {
     case CONFIG_TYPE_NONE:
@@ -1711,6 +1717,11 @@ config_setting_t *config_setting_set_float_elem(config_setting_t *setting,
 
   if((setting->type != CONFIG_TYPE_ARRAY)
      && (setting->type != CONFIG_TYPE_LIST))
+    return(NULL);
+
+  /* Reject non-finite values before creating a new element, so a
+     failed call does not leave a stray element behind. */
+  if((value != value) || (value > DBL_MAX) || (value < -DBL_MAX))
     return(NULL);
 
   if(idx < 0)
