@@ -1400,6 +1400,47 @@ TT_TEST(NonAsciiSettingName)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(BooleanKeywordSettingName)
+{
+  static const char *const rejected[] =
+    { "true", "True", "TRUE", "tRuE", "false", "False", "FALSE", "fAlSe" };
+  static const char *const accepted[] =
+    { "tru", "true_", "truex", "fals", "falsely", "false-1" };
+  config_t cfg, restored;
+  config_setting_t *root;
+  FILE *stream = tmpfile();
+  unsigned int i;
+
+  TT_ASSERT_TRUE(stream != NULL);
+  if(!stream)
+    return;
+
+  config_init(&cfg);
+  config_init(&restored);
+  root = config_root_setting(&cfg);
+
+  /* The scanner returns these spellings as boolean literals, so config_write()
+     would emit a setting that config_read() cannot read back. */
+  for(i = 0; i < sizeof(rejected) / sizeof(rejected[0]); ++i)
+    TT_EXPECT_PTR_NULL(config_setting_add(root, rejected[i],
+                                          CONFIG_TYPE_INT));
+
+  /* Names that only begin with one of those spellings are still names. */
+  for(i = 0; i < sizeof(accepted) / sizeof(accepted[0]); ++i)
+    TT_EXPECT_PTR_NOTNULL(config_setting_add(root, accepted[i],
+                                             CONFIG_TYPE_INT));
+
+  config_write(&cfg, stream);
+  rewind(stream);
+  TT_EXPECT_TRUE(config_read(&restored, stream));
+
+  fclose(stream);
+  config_destroy(&restored);
+  config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
 TT_TEST(ThreadLocaleUnchanged)
 {
   /* Floats are read and written with a '.' whatever the calling thread's
@@ -1493,6 +1534,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, AutoConvertFloatToInteger);
   TT_SUITE_TEST(LibConfigTests, SetterArgumentAliasing);
   TT_SUITE_TEST(LibConfigTests, NonAsciiSettingName);
+  TT_SUITE_TEST(LibConfigTests, BooleanKeywordSettingName);
   TT_SUITE_TEST(LibConfigTests, ThreadLocaleUnchanged);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);

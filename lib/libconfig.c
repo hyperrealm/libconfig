@@ -506,6 +506,35 @@ static int __config_double_fits_int64(double value)
 
 /* ------------------------------------------------------------------------- */
 
+/* The scanner's {true} and {false} patterns are listed ahead of its {name}
+   pattern, so flex returns TOK_BOOLEAN for these spellings and they can never
+   come back as a setting name. Compared without the ctype functions, which
+   are locale-dependent. */
+
+static int __config_is_boolean_literal(const char *name)
+{
+  static const char *const literals[] = { "true", "false", NULL };
+  const char *const *l;
+
+  for(l = literals; *l; ++l)
+  {
+    const char *p = name, *q = *l;
+
+    while(*q && ((*p == *q) || (*p == (*q - 'a' + 'A'))))
+    {
+      ++p;
+      ++q;
+    }
+
+    if((*q == '\0') && (*p == '\0'))
+      return(CONFIG_TRUE);
+  }
+
+  return(CONFIG_FALSE);
+}
+
+/* ------------------------------------------------------------------------- */
+
 static int __config_validate_name(const char *name)
 {
   const char *p = name;
@@ -522,6 +551,11 @@ static int __config_validate_name(const char *name)
           || strchr("*_-", (int)*p)))
       return(CONFIG_FALSE);
   }
+
+  /* config_write() emits the name verbatim, so a name that the scanner would
+     return as a boolean literal would produce a file config_read() rejects. */
+  if(__config_is_boolean_literal(name))
+    return(CONFIG_FALSE);
 
   return(CONFIG_TRUE);
 }
