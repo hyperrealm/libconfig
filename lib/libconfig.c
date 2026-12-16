@@ -608,6 +608,9 @@ int config_read_string(config_t *config, const char *str)
      end-of-buffer bytes, so anything longer can't be scanned safely. */
   if(strlen(str) > (size_t)(INT_MAX - 2))
   {
+    /* Match __config_read(): reading discards the previous
+       configuration even when this read fails. */
+    config_clear(config);
     config->error_text = __size_error;
     config->error_file = NULL;
     config->error_line = 0;
@@ -702,6 +705,9 @@ int config_read_file(config_t *config, const char *filename)
     if(stream != NULL)
       fclose(stream);
 
+    /* Match __config_read(): reading discards the previous
+       configuration even when the file cannot be opened. */
+    config_clear(config);
     config->error_text = __io_error;
     config->error_file = NULL;
     config->error_line = 0;
@@ -734,6 +740,16 @@ int config_write_file(config_t *config, const char *filename)
 
   config_write(config, stream);
 
+  /* Flush stdio buffers first so that write errors (e.g. a full disk)
+     are reported, and so that fsync below covers the data just written. */
+  if((fflush(stream) != 0) || ferror(stream))
+  {
+    fclose(stream);
+    config->error_text = __io_error;
+    config->error_type = CONFIG_ERR_FILE_IO;
+    return(CONFIG_FALSE);
+  }
+
   if(config_get_option(config, CONFIG_OPTION_FSYNC))
   {
     int fd = posix_fileno(stream);
@@ -750,7 +766,13 @@ int config_write_file(config_t *config, const char *filename)
     }
   }
 
-  fclose(stream);
+  if(fclose(stream) != 0)
+  {
+    config->error_text = __io_error;
+    config->error_type = CONFIG_ERR_FILE_IO;
+    return(CONFIG_FALSE);
+  }
+
   config->error_type = CONFIG_ERR_NONE;
   return(CONFIG_TRUE);
 }
@@ -1262,6 +1284,12 @@ int config_setting_set_float(config_setting_t *setting, double value)
 {
   config_assert(setting != NULL);
 
+  /* Reject NaN and infinities: they cannot be written in a form the
+     parser can read back (the writer would emit "inf.0"/"nan.0").
+     This mirrors the parser-side clamp for overflowing literals. */
+  if((value != value) || (value > DBL_MAX) || (value < -DBL_MAX))
+    return(CONFIG_FALSE);
+
   switch(setting->type)
   {
     case CONFIG_TYPE_NONE:
@@ -1396,8 +1424,8 @@ int config_setting_set_format(config_setting_t *setting, unsigned short format)
       && (setting->type != CONFIG_TYPE_INT64))
      || ((format != CONFIG_FORMAT_DEFAULT)
          && (format != CONFIG_FORMAT_HEX)
-         && (format != CONFIG_FORMAT_OCT)
-         && (format != CONFIG_FORMAT_BIN)))
+         && (format != CONFIG_FORMAT_BIN)
+         && (format != CONFIG_FORMAT_OCT)))
     return(CONFIG_FALSE);
 
   setting->format = format;
@@ -1714,6 +1742,11 @@ config_setting_t *config_setting_set_float_elem(config_setting_t *setting,
      && (setting->type != CONFIG_TYPE_LIST))
     return(NULL);
 
+  /* Reject non-finite values before creating a new element, so a
+     failed call does not leave a stray element behind. */
+  if((value != value) || (value > DBL_MAX) || (value < -DBL_MAX))
+    return(NULL);
+
   if(idx < 0)
   {
     if(! __config_list_checktype(setting, CONFIG_TYPE_FLOAT))
@@ -1943,8 +1976,10 @@ config_setting_t *config_setting_add(config_setting_t *parent,
   if(! parent)
     return(NULL);
 
-  if((parent->type == CONFIG_TYPE_ARRAY) && !__config_type_is_scalar(type))
-    return(NULL); /* only scalars can be added to arrays */
+  if((parent->type == CONFIG_TYPE_ARRAY)
+     && (!__config_type_is_scalar(type)
+         || !__config_list_checktype(parent, type)))
+    return(NULL); /* arrays hold scalars of a single type */
 
   if((parent->type == CONFIG_TYPE_ARRAY) || (parent->type == CONFIG_TYPE_LIST))
     name = NULL;

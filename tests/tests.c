@@ -1458,6 +1458,42 @@ TT_TEST(ThreadLocaleUnchanged)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(ArrayAddElementType)
+{
+  config_t cfg;
+  config_setting_t *array;
+
+  config_init(&cfg);
+  array = config_setting_add(config_root_setting(&cfg), "array",
+                             CONFIG_TYPE_ARRAY);
+  TT_ASSERT_PTR_NOTNULL(array);
+
+  /* The first element sets the type of the array. */
+  TT_ASSERT_PTR_NOTNULL(config_setting_add(array, NULL, CONFIG_TYPE_INT));
+  TT_EXPECT_PTR_NULL(config_setting_add(array, NULL, CONFIG_TYPE_INT64));
+  TT_EXPECT_PTR_NULL(config_setting_add(array, NULL, CONFIG_TYPE_FLOAT));
+  TT_EXPECT_PTR_NULL(config_setting_add(array, NULL, CONFIG_TYPE_STRING));
+  TT_EXPECT_PTR_NULL(config_setting_add(array, NULL, CONFIG_TYPE_BOOL));
+  TT_EXPECT_PTR_NOTNULL(config_setting_add(array, NULL, CONFIG_TYPE_INT));
+  TT_EXPECT_INT_EQ(2, config_setting_length(array));
+
+  /* Written output reads back. */
+  remove("temp.cfg");
+  TT_ASSERT_TRUE(config_write_file(&cfg, "temp.cfg"));
+  config_destroy(&cfg);
+
+  config_init(&cfg);
+  TT_ASSERT_TRUE(config_read_file(&cfg, "temp.cfg"));
+  remove("temp.cfg");
+  array = config_lookup(&cfg, "array");
+  TT_ASSERT_PTR_NOTNULL(array);
+  TT_EXPECT_INT_EQ(2, config_setting_length(array));
+
+  config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
 int main(int argc, char **argv)
 {
   int failures;
@@ -1494,6 +1530,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, SetterArgumentAliasing);
   TT_SUITE_TEST(LibConfigTests, NonAsciiSettingName);
   TT_SUITE_TEST(LibConfigTests, ThreadLocaleUnchanged);
+  TT_SUITE_TEST(LibConfigTests, ArrayAddElementType);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);
