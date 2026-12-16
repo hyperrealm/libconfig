@@ -740,6 +740,16 @@ int config_write_file(config_t *config, const char *filename)
 
   config_write(config, stream);
 
+  /* Flush stdio buffers first so that write errors (e.g. a full disk)
+     are reported, and so that fsync below covers the data just written. */
+  if((fflush(stream) != 0) || ferror(stream))
+  {
+    fclose(stream);
+    config->error_text = __io_error;
+    config->error_type = CONFIG_ERR_FILE_IO;
+    return(CONFIG_FALSE);
+  }
+
   if(config_get_option(config, CONFIG_OPTION_FSYNC))
   {
     int fd = posix_fileno(stream);
@@ -756,7 +766,13 @@ int config_write_file(config_t *config, const char *filename)
     }
   }
 
-  fclose(stream);
+  if(fclose(stream) != 0)
+  {
+    config->error_text = __io_error;
+    config->error_type = CONFIG_ERR_FILE_IO;
+    return(CONFIG_FALSE);
+  }
+
   config->error_type = CONFIG_ERR_NONE;
   return(CONFIG_TRUE);
 }
