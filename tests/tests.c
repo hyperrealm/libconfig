@@ -1547,6 +1547,56 @@ TT_TEST(ArrayAddElementType)
 
 /* ------------------------------------------------------------------------- */
 
+static void write_file_bytes(const char *file, const char *bytes, size_t len)
+{
+  FILE *fp = fopen(file, "wb");
+
+  TT_ASSERT_PTR_NOTNULL(fp);
+  TT_ASSERT_TRUE(fwrite(bytes, 1, len, fp) == len);
+  fclose(fp);
+}
+
+/* ------------------------------------------------------------------------- */
+
+TT_TEST(SubstituteByteInInput)
+{
+  /* A 0x1A byte is an end-of-file marker for a text-mode stream on Windows.
+     Input files are read as binary so that one appearing in a comment does
+     not discard the settings that follow it. */
+  static const char top[] = "a = 1;\n# \x1A\nb = 2;\n";
+  static const char included[] = "c = 3;\n# \x1A\nd = 4;\n";
+  config_t cfg;
+  int val;
+
+  remove("temp.cfg");
+  write_file_bytes("temp.cfg", top, sizeof(top) - 1);
+
+  config_init(&cfg);
+  TT_ASSERT_TRUE(config_read_file(&cfg, "temp.cfg"));
+  remove("temp.cfg");
+  TT_ASSERT_TRUE(config_lookup_int(&cfg, "a", &val));
+  TT_EXPECT_INT_EQ(1, val);
+  TT_ASSERT_TRUE(config_lookup_int(&cfg, "b", &val));
+  TT_EXPECT_INT_EQ(2, val);
+  config_destroy(&cfg);
+
+  /* Include files are opened the same way. */
+  remove("temp_include.cfg");
+  write_file_bytes("temp_include.cfg", included, sizeof(included) - 1);
+
+  config_init(&cfg);
+  config_set_include_dir(&cfg, ".");
+  TT_ASSERT_TRUE(config_read_string(&cfg, "@include \"temp_include.cfg\"\n"));
+  remove("temp_include.cfg");
+  TT_ASSERT_TRUE(config_lookup_int(&cfg, "c", &val));
+  TT_EXPECT_INT_EQ(3, val);
+  TT_ASSERT_TRUE(config_lookup_int(&cfg, "d", &val));
+  TT_EXPECT_INT_EQ(4, val);
+  config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
 int main(int argc, char **argv)
 {
   int failures;
@@ -1585,6 +1635,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, NonAsciiSettingName);
   TT_SUITE_TEST(LibConfigTests, ThreadLocaleUnchanged);
   TT_SUITE_TEST(LibConfigTests, ArrayAddElementType);
+  TT_SUITE_TEST(LibConfigTests, SubstituteByteInInput);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);

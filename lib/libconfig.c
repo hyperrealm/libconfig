@@ -685,7 +685,11 @@ int config_read_file(config_t *config, const char *filename)
   config_assert(config != NULL);
   config_assert(filename != NULL);
 
-  stream = fopen(filename, "rt");
+  /* Read in binary mode: a text-mode stream reports end of file at the
+     first 0x1A byte on Windows, which would silently discard the rest of
+     the configuration. The scanner ignores carriage returns, so CRLF line
+     endings are handled either way. */
+  stream = fopen(filename, "rb");
   if(stream != NULL)
   {
     /* On some operating systems, fopen() succeeds on a directory. */
