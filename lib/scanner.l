@@ -257,12 +257,14 @@ include_open ^[ \t]*@include[ \t]+\"
   }
 
   /* Comments and strings end with the file they are in; don't let one
-     that is still open carry over into the next or including file. */
+     that is still open carry over into the next or including file, and
+     don't silently drop the rest of a top-level file either. */
   if(YY_START == SINGLE_LINE_COMMENT)
     BEGIN INITIAL;
-  else if((YY_START != INITIAL) && (yyextra->stack_depth > 0))
+  else if(YY_START != INITIAL)
   {
-    yyextra->config->error_text = "unexpected end of include file";
+    yyextra->config->error_text = (yyextra->stack_depth > 0)
+      ? "unexpected end of include file" : "unexpected end of file";
     yyextra->config->error_file = libconfig_scanctx_current_filename(yyextra);
     yyextra->config->error_line = libconfig_yyget_lineno(yyscanner);
     return TOK_ERROR;
