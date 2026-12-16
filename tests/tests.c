@@ -420,7 +420,8 @@ TT_TEST(RemoveSetting)
   int rc;
   config_setting_t* rootSetting;
 
-  buf = "a:{b:3;c:4;}";
+  buf = "a:{b:3;c:4;} books=({title=\"a\";},{title=\"b\";});"
+        " arr=[10,20,30];";
 
   config_init(&cfg);
   rc = config_read_string(&cfg, buf);
@@ -437,6 +438,22 @@ TT_TEST(RemoveSetting)
   TT_EXPECT_PTR_NOTNULL(rootSetting);
   rootSetting = config_lookup(&cfg, "a.c");
   TT_EXPECT_PTR_NULL(rootSetting);
+
+  /* Paths ending in an index remove the list/array element they name. */
+  rootSetting = config_root_setting(&cfg);
+  rc = config_setting_remove(rootSetting, "books.[1]");
+  TT_ASSERT_TRUE(rc);
+  TT_ASSERT_INT_EQ(1, config_setting_length(config_lookup(&cfg, "books")));
+  TT_EXPECT_PTR_NULL(config_lookup(&cfg, "books.[1]"));
+
+  rc = config_setting_remove(rootSetting, "arr.[0]");
+  TT_ASSERT_TRUE(rc);
+  TT_ASSERT_INT_EQ(2, config_setting_length(config_lookup(&cfg, "arr")));
+  TT_ASSERT_INT_EQ(20,
+                   config_setting_get_int_elem(config_lookup(&cfg, "arr"), 0));
+
+  rc = config_setting_remove(rootSetting, "arr.[9]");
+  TT_ASSERT_FALSE(rc);
 
   config_destroy(&cfg);
 }
