@@ -1274,6 +1274,10 @@ Setting & Setting::add(Setting::Type type)
   }
 
   int typecode = __toTypeCode(type);
+
+  if(typecode == CONFIG_TYPE_NONE)
+    throw SettingTypeException(*this, getLength());
+
   config_setting_t *s = config_setting_add(_setting, NULL, typecode);
 
   Setting &ns = wrapSetting(s);
