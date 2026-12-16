@@ -2010,10 +2010,8 @@ config_setting_t *config_setting_add(config_setting_t *parent,
 
 int config_setting_remove(config_setting_t *parent, const char *name)
 {
-  unsigned int idx;
+  int idx;
   config_setting_t *setting;
-  const char *settingName;
-  const char *lastFound;
 
   if(! parent || !name)
     return(CONFIG_FALSE);
@@ -2025,30 +2023,15 @@ int config_setting_remove(config_setting_t *parent, const char *name)
   if(! setting)
     return(CONFIG_FALSE);
 
-  settingName = name;
-  do
-  {
-    lastFound = settingName;
-    while(settingName && !strchr(PATH_TOKENS, *settingName))
-      ++settingName;
-
-    if(*settingName == '\0')
-    {
-      settingName = lastFound;
-      break;
-    }
-
-  }
-  while(*++settingName);
-
-  if(!(setting = __config_list_search(setting->parent->value.list, settingName,
-                                      strlen(settingName), &idx)))
+  /* Remove the setting the lookup found, by its index within its parent.
+     Searching the parent by the last path component instead fails for
+     paths ending in an index (e.g. "books.[1]"), since list and array
+     elements have no name to search for. */
+  idx = config_setting_index(setting);
+  if(idx < 0)
     return(CONFIG_FALSE);
 
-  __config_list_remove(setting->parent->value.list, idx);
-  __config_setting_destroy(setting);
-
-  return(CONFIG_TRUE);
+  return(config_setting_remove_elem(setting->parent, (unsigned int)idx));
 }
 
 /* ------------------------------------------------------------------------- */
