@@ -199,7 +199,7 @@ class LIBCONFIGXX_API Setting
 
   inline Type getType() const { return(_type); }
 
-  inline Format getFormat() const { return(_format); }
+  Format getFormat() const;
   void setFormat(Format format);
 
   operator bool() const;
@@ -340,7 +340,7 @@ class LIBCONFIGXX_API Setting
 
   config_setting_t *_setting;
   Type _type;
-  Format _format;
+  mutable Format _format;
 
   Setting(config_setting_t *setting);
 

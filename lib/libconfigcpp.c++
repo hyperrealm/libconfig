@@ -745,6 +745,38 @@ Setting::~Setting()
 
 // ---------------------------------------------------------------------------
 
+Setting::Format Setting::getFormat() const
+{
+  // Query the underlying setting rather than returning the cached
+  // _format: a setting with no non-default format of its own inherits
+  // the configuration default, which may have changed since this
+  // wrapper was created. config_setting_get_format() already resolves
+  // that fallback.
+  switch(config_setting_get_format(_setting))
+  {
+    case CONFIG_FORMAT_HEX:
+      _format = FormatHex;
+      break;
+
+    case CONFIG_FORMAT_BIN:
+      _format = FormatBin;
+      break;
+
+    case CONFIG_FORMAT_OCT:
+      _format = FormatOct;
+      break;
+
+    case CONFIG_FORMAT_DEFAULT:
+    default:
+      _format = FormatDefault;
+      break;
+  }
+
+  return(_format);
+}
+
+// ---------------------------------------------------------------------------
+
 void Setting::setFormat(Format format)
 {
   if((_type == TypeInt) || (_type == TypeInt64))
