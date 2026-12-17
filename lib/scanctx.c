@@ -146,7 +146,9 @@ FILE *libconfig_scanctx_next_include_file(struct scan_context *ctx,
   if(!*(include_frame->current_file))
     return(NULL);
 
-  include_frame->current_stream = fopen(*(include_frame->current_file), "rt");
+  /* Binary mode, as in config_read_file(): a text-mode stream stops at the
+     first 0x1A byte on Windows. */
+  include_frame->current_stream = fopen(*(include_frame->current_file), "rb");
   if(!include_frame->current_stream)
     *error = err_bad_include;
 
