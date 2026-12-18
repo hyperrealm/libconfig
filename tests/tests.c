@@ -1597,6 +1597,47 @@ TT_TEST(SubstituteByteInInput)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(NulByteInInput)
+{
+  /* A NUL byte cannot be represented in a string value, so the scanner
+     must reject it rather than silently keep only the bytes before it. */
+  static const char in_string[] = "a = \"ab\0cd\";\n";
+  static const char in_include[] =
+    "@include \"temp_include.cfg\0ignored\"\n";
+  static const char included[] = "decoy = 1;\n";
+  config_t cfg;
+
+  remove("temp.cfg");
+  write_file_bytes("temp.cfg", in_string, sizeof(in_string) - 1);
+
+  config_init(&cfg);
+  TT_ASSERT_FALSE(config_read_file(&cfg, "temp.cfg"));
+  remove("temp.cfg");
+  TT_ASSERT_STR_EQ("NUL byte is not allowed in strings",
+                   config_error_text(&cfg));
+  TT_EXPECT_INT_EQ(1, config_error_line(&cfg));
+  config_destroy(&cfg);
+
+  /* Same for an @include path, which would otherwise name a different
+     file than the one in the configuration. */
+  remove("temp_include.cfg");
+  write_file_bytes("temp_include.cfg", included, sizeof(included) - 1);
+  remove("temp.cfg");
+  write_file_bytes("temp.cfg", in_include, sizeof(in_include) - 1);
+
+  config_init(&cfg);
+  config_set_include_dir(&cfg, ".");
+  TT_ASSERT_FALSE(config_read_file(&cfg, "temp.cfg"));
+  remove("temp.cfg");
+  remove("temp_include.cfg");
+  TT_ASSERT_STR_EQ("NUL byte is not allowed in @include paths",
+                   config_error_text(&cfg));
+  TT_ASSERT_PTR_NULL(config_lookup(&cfg, "decoy"));
+  config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
 int main(int argc, char **argv)
 {
   int failures;
@@ -1636,6 +1677,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, ThreadLocaleUnchanged);
   TT_SUITE_TEST(LibConfigTests, ArrayAddElementType);
   TT_SUITE_TEST(LibConfigTests, SubstituteByteInInput);
+  TT_SUITE_TEST(LibConfigTests, NulByteInInput);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);

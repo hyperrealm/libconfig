@@ -81,7 +81,23 @@ include_open ^[ \t]*@include[ \t]+\"
 <MULTI_LINE_COMMENT>\n       { /* ignore */ }
 
 \"                { BEGIN STRING; }
-<STRING>[^\"\\]+  { libconfig_scanctx_append_string(yyextra, yytext); }
+<STRING>[^\"\\]+  {
+                    if(strlen(yytext) != (size_t)yyleng)
+                    {
+                      /* A NUL byte cannot be represented in the C-string
+                         value, so the rest of the match would be dropped;
+                         reject it, as the \x00 escape already is. */
+                      yyextra->config->error_text =
+                        "NUL byte is not allowed in strings";
+                      yyextra->config->error_file =
+                        libconfig_scanctx_current_filename(yyextra);
+                      yyextra->config->error_line =
+                        libconfig_yyget_lineno(yyscanner);
+                      BEGIN INITIAL;
+                      return(TOK_ERROR);
+                    }
+                    libconfig_scanctx_append_string(yyextra, yytext);
+                  }
 <STRING>\\a       { libconfig_scanctx_append_char(yyextra, '\a'); }
 <STRING>\\b       { libconfig_scanctx_append_char(yyextra, '\b'); }
 <STRING>\\n       { libconfig_scanctx_append_char(yyextra, '\n'); }
@@ -117,7 +133,22 @@ include_open ^[ \t]*@include[ \t]+\"
                   }
 
 {include_open}    { BEGIN INCLUDE; }
-<INCLUDE>[^\"\\]+ { libconfig_scanctx_append_string(yyextra, yytext); }
+<INCLUDE>[^\"\\]+ {
+                    if(strlen(yytext) != (size_t)yyleng)
+                    {
+                      /* The path would be truncated at the NUL byte and a
+                         different file opened. */
+                      yyextra->config->error_text =
+                        "NUL byte is not allowed in @include paths";
+                      yyextra->config->error_file =
+                        libconfig_scanctx_current_filename(yyextra);
+                      yyextra->config->error_line =
+                        libconfig_yyget_lineno(yyscanner);
+                      BEGIN INITIAL;
+                      return(TOK_ERROR);
+                    }
+                    libconfig_scanctx_append_string(yyextra, yytext);
+                  }
 <INCLUDE>\\\\     { libconfig_scanctx_append_char(yyextra, '\\'); }
 <INCLUDE>\\\"     { libconfig_scanctx_append_char(yyextra, '\"'); }
 <INCLUDE>\\       { libconfig_scanctx_append_char(yyextra, '\\'); }
