@@ -1325,56 +1325,72 @@ case 9:
 /* rule 9 can match eol */
 YY_RULE_SETUP
 #line 84 "scanner.l"
-{ libconfig_scanctx_append_string(yyextra, yytext); }
+{
+                    if(strlen(yytext) != (size_t)yyleng)
+                    {
+                      /* A NUL byte cannot be represented in the C-string
+                         value, so the rest of the match would be dropped;
+                         reject it, as the \x00 escape already is. */
+                      yyextra->config->error_text =
+                        "NUL byte is not allowed in strings";
+                      yyextra->config->error_file =
+                        libconfig_scanctx_current_filename(yyextra);
+                      yyextra->config->error_line =
+                        libconfig_yyget_lineno(yyscanner);
+                      BEGIN INITIAL;
+                      return(TOK_ERROR);
+                    }
+                    libconfig_scanctx_append_string(yyextra, yytext);
+                  }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 85 "scanner.l"
+#line 101 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\a'); }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 86 "scanner.l"
+#line 102 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\b'); }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 87 "scanner.l"
+#line 103 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\n'); }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 88 "scanner.l"
+#line 104 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\r'); }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 89 "scanner.l"
+#line 105 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\t'); }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 90 "scanner.l"
+#line 106 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\v'); }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 91 "scanner.l"
+#line 107 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\f'); }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 92 "scanner.l"
+#line 108 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\\'); }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 93 "scanner.l"
+#line 109 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\"'); }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 94 "scanner.l"
+#line 110 "scanner.l"
 {
                     char c = (char)(strtol(yytext + 2, NULL, 16) & 0xFF);
                     if(c == '\0')
@@ -1396,12 +1412,12 @@ YY_RULE_SETUP
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 112 "scanner.l"
+#line 128 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\\'); }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 113 "scanner.l"
+#line 129 "scanner.l"
 {
                     yylval->sval = libconfig_scanctx_take_string(yyextra);
                     BEGIN INITIAL;
@@ -1410,33 +1426,48 @@ YY_RULE_SETUP
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 119 "scanner.l"
+#line 135 "scanner.l"
 { BEGIN INCLUDE; }
 	YY_BREAK
 case 23:
 /* rule 23 can match eol */
 YY_RULE_SETUP
-#line 120 "scanner.l"
-{ libconfig_scanctx_append_string(yyextra, yytext); }
+#line 136 "scanner.l"
+{
+                    if(strlen(yytext) != (size_t)yyleng)
+                    {
+                      /* The path would be truncated at the NUL byte and a
+                         different file opened. */
+                      yyextra->config->error_text =
+                        "NUL byte is not allowed in @include paths";
+                      yyextra->config->error_file =
+                        libconfig_scanctx_current_filename(yyextra);
+                      yyextra->config->error_line =
+                        libconfig_yyget_lineno(yyscanner);
+                      BEGIN INITIAL;
+                      return(TOK_ERROR);
+                    }
+                    libconfig_scanctx_append_string(yyextra, yytext);
+                  }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 121 "scanner.l"
+#line 152 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\\'); }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 122 "scanner.l"
+#line 153 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\"'); }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 123 "scanner.l"
+#line 154 "scanner.l"
 { libconfig_scanctx_append_char(yyextra, '\\'); }
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 124 "scanner.l"
+#line 155 "scanner.l"
 {
   const char *error = NULL;
   const char *path = libconfig_scanctx_take_string(yyextra);
@@ -1463,57 +1494,57 @@ YY_RULE_SETUP
 case 28:
 /* rule 28 can match eol */
 YY_RULE_SETUP
-#line 147 "scanner.l"
+#line 178 "scanner.l"
 { /* ignore */ }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 148 "scanner.l"
+#line 179 "scanner.l"
 { /* ignore */ }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 150 "scanner.l"
+#line 181 "scanner.l"
 { return(TOK_EQUALS); }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 151 "scanner.l"
+#line 182 "scanner.l"
 { return(TOK_COMMA); }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 152 "scanner.l"
+#line 183 "scanner.l"
 { return(TOK_GROUP_START); }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 153 "scanner.l"
+#line 184 "scanner.l"
 { return(TOK_GROUP_END); }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 154 "scanner.l"
+#line 185 "scanner.l"
 { yylval->ival = 1; return(TOK_BOOLEAN); }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 155 "scanner.l"
+#line 186 "scanner.l"
 { yylval->ival = 0; return(TOK_BOOLEAN); }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 156 "scanner.l"
+#line 187 "scanner.l"
 { yylval->sval = yytext; return(TOK_NAME); }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 157 "scanner.l"
+#line 188 "scanner.l"
 { yylval->fval = libconfig_parse_double(yytext, yyextra->locale); return(TOK_FLOAT); }
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 158 "scanner.l"
+#line 189 "scanner.l"
 {
                     long long llval;
                     int is_long;
@@ -1535,7 +1566,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 176 "scanner.l"
+#line 207 "scanner.l"
 {
                     int is_long;
 
@@ -1548,7 +1579,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 185 "scanner.l"
+#line 216 "scanner.l"
 {
                     long long llval;
                     int is_long;
@@ -1570,7 +1601,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 203 "scanner.l"
+#line 234 "scanner.l"
 {
                     long long llval;
                     int is_long;
@@ -1592,7 +1623,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 221 "scanner.l"
+#line 252 "scanner.l"
 {
                     long long llval;
                     int is_long;
@@ -1615,32 +1646,32 @@ YY_RULE_SETUP
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 240 "scanner.l"
+#line 271 "scanner.l"
 { return(TOK_ARRAY_START); }
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
-#line 241 "scanner.l"
+#line 272 "scanner.l"
 { return(TOK_ARRAY_END); }
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 242 "scanner.l"
+#line 273 "scanner.l"
 { return(TOK_LIST_START); }
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 243 "scanner.l"
+#line 274 "scanner.l"
 { return(TOK_LIST_END); }
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
-#line 244 "scanner.l"
+#line 275 "scanner.l"
 { return(TOK_SEMICOLON); }
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 245 "scanner.l"
+#line 276 "scanner.l"
 { return(TOK_GARBAGE); }
 	YY_BREAK
 case YY_STATE_EOF(INITIAL):
@@ -1648,7 +1679,7 @@ case YY_STATE_EOF(SINGLE_LINE_COMMENT):
 case YY_STATE_EOF(MULTI_LINE_COMMENT):
 case YY_STATE_EOF(STRING):
 case YY_STATE_EOF(INCLUDE):
-#line 247 "scanner.l"
+#line 278 "scanner.l"
 {
   const char *error = NULL;
   FILE *fp;
@@ -1705,7 +1736,7 @@ case YY_STATE_EOF(INCLUDE):
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 301 "scanner.l"
+#line 332 "scanner.l"
 ECHO;
 	YY_BREAK
 #line 1712 "scanner.c"
@@ -2837,7 +2868,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 301 "scanner.l"
+#line 332 "scanner.l"
 
 
 static int libconfig_yyread(char *buf, int max_size, FILE *input)
