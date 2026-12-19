@@ -79,6 +79,7 @@ void libconfig_yyerror(void *scanner, struct parse_context *ctx,
   long long llval;
   double fval;
   char *sval;
+  config_time_interval_t tval;
 }
 
 %{
@@ -90,6 +91,7 @@ extern int libconfig_yylex(YYSTYPE *, void *);
 %token <llval> TOK_INTEGER64 TOK_HEX64 TOK_BIN64 TOK_OCT64
 %token <fval> TOK_FLOAT
 %token <sval> TOK_STRING TOK_NAME
+%token <tval> TOK_TIME_INTERVAL
 %token TOK_EQUALS TOK_NEWLINE TOK_ARRAY_START TOK_ARRAY_END TOK_LIST_START TOK_LIST_END TOK_COMMA TOK_GROUP_START TOK_GROUP_END TOK_SEMICOLON TOK_GARBAGE TOK_ERROR
 
 %destructor { free($$); } TOK_STRING
@@ -408,6 +410,25 @@ simple_value:
     }
     else
       config_setting_set_float(ctx->setting, $1);
+  }
+  | TOK_TIME_INTERVAL
+  {
+    if(IN_ARRAY() || IN_LIST())
+    {
+      config_setting_t *e = config_setting_set_time_interval_elem(
+	ctx->parent, -1, (config_time_interval_t)$1);
+      if(! e)
+      {
+        libconfig_yyerror(scanner, ctx, scan_ctx, err_array_elem_type);
+        YYABORT;
+      }
+      else
+      {
+        CAPTURE_PARSE_POS(e);
+      }
+    }
+    else
+      config_setting_set_time_interval(ctx->setting, $1);
   }
   | string
   {

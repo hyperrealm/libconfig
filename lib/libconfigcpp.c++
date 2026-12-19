@@ -651,6 +651,13 @@ bool Config::lookupValue(const char *path, float &value) const
 
 // ---------------------------------------------------------------------------
 
+bool Config::lookupValue(const char *path, TimeInterval &value) const
+{
+  CONFIG_LOOKUP_NO_EXCEPTIONS(path, TimeInterval, value);
+}
+
+// ---------------------------------------------------------------------------
+
 bool Config::lookupValue(const char *path, const char *&value) const
 {
   CONFIG_LOOKUP_NO_EXCEPTIONS(path, const char *, value);
@@ -920,6 +927,17 @@ Setting::operator float() const
 
 // ---------------------------------------------------------------------------
 
+Setting::operator TimeInterval() const
+{
+  assertType(TypeTimeInterval);
+
+  config_time_interval_t tval = config_setting_get_time_interval(_setting);
+
+  return(TimeInterval(tval.seconds, tval.nanoseconds));
+}
+
+// ---------------------------------------------------------------------------
+
 Setting::operator const char *() const
 {
   assertType(TypeString);
@@ -1005,6 +1023,18 @@ Setting & Setting::operator=(float value)
   double cvalue = static_cast<double>(value);
 
   config_setting_set_float(_setting, cvalue);
+
+  return(*this);
+}
+
+// ---------------------------------------------------------------------------
+
+Setting & Setting::operator=(const TimeInterval &value)
+{
+  assertType(TypeTimeInterval);
+
+  config_time_interval_t cvalue = { value.seconds, value.nanoseconds };
+  config_setting_set_time_interval(_setting, cvalue);
 
   return(*this);
 }
@@ -1135,6 +1165,13 @@ bool Setting::lookupValue(const char *name, double &value) const
 bool Setting::lookupValue(const char *name, float &value) const
 {
   SETTING_LOOKUP_NO_EXCEPTIONS(name, float, value);
+}
+
+// ---------------------------------------------------------------------------
+
+bool Setting::lookupValue(const char *name, TimeInterval &value) const
+{
+  SETTING_LOOKUP_NO_EXCEPTIONS(name, TimeInterval, value);
 }
 
 // ---------------------------------------------------------------------------

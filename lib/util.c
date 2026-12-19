@@ -31,6 +31,7 @@
 #include "util.h"
 #include "wincompat.h"
 
+#include <ctype.h>
 #include <errno.h>
 #include <float.h>
 #include <locale.h>
@@ -63,6 +64,44 @@ struct libconfig_locale
 };
 
 #endif
+
+/* ------------------------------------------------------------------------- */
+
+static const char *const __time_interval_units[] = {
+  "d", "h", "m", "s", "ms", "us", "ns"
+};
+
+static const int __time_interval_subsec_start_index = 4;
+
+static const uint64_t __time_interval_scales[] = {
+      86400ULL, /* d  (in s)  */
+       3600ULL, /* h  (in s)  */
+         60ULL, /* m  (in s)  */
+          1ULL, /* s  (in s)  */
+    1000000ULL, /* ms (in ns) */
+       1000ULL, /* us (in ns) */
+          1ULL  /* ns (in ns) */
+};
+
+/* ------------------------------------------------------------------------- */
+
+static int __add_int64_checked(int64_t a, int64_t b, int64_t *out)
+{
+  if(a > INT64_MAX - b)
+    return(0);
+
+  *out = a + b;
+  return(1);
+}
+
+static int __mul_int64_checked(int64_t a, int64_t b, int64_t *out)
+{
+  if((b != 0) && (a > (INT64_MAX / b)))
+    return(0);
+
+  *out = a * b;
+  return(1);
+}
 
 /* ------------------------------------------------------------------------- */
 
@@ -363,6 +402,138 @@ char *libconfig_format_bin(int64_t val, char *buf)
   }
 
   return(first_bit);
+}
+
+/* ------------------------------------------------------------------------- */
+
+int libconfig_parse_time_interval(const char *s, long long *sec, long *nsec)
+{
+  const char *p = s;
+  const char *const *next_unit = __time_interval_units;
+  const char *const *const end_units = (__time_interval_units
+					+ __lengthof(__time_interval_units));
+  int64_t total_sec = 0;
+  int64_t total_nsec = 0, val, scaled;
+  char *end;
+  unsigned long long raw_val;
+  
+  if(!s || !isdigit((char)*s))
+    return(0);
+
+  while(*p)
+  {
+    const char *unit_str;
+    size_t ulen, idx;
+    const char *const *matched = NULL;
+
+    if(!isdigit((char)*p) || (next_unit >= end_units))
+      return(0);
+
+    errno = 0;
+    end = NULL;
+    raw_val = strtoull(p, &end, 10);
+    if((errno == ERANGE) || (p == end) || (raw_val > INT64_MAX))
+      return(0);
+      
+    val = (int64_t)raw_val;
+
+    unit_str = end;
+    while(isalpha((char)*end))
+      ++end;
+
+    ulen = (size_t)(end - unit_str);
+    if(ulen == 0)
+      return(0);
+
+    for(const char *const *u = next_unit; u < end_units; ++u)
+    {
+      if ((strlen(*u) == ulen) && !memcmp(*u, unit_str, ulen))
+      {
+	matched = u;
+	break;
+      }
+    }
+    if(!matched)
+      return(0);
+
+    idx = (size_t)(matched - __time_interval_units);
+    next_unit = matched + 1;
+
+    scaled = 0;
+    if(!__mul_int64_checked(val, __time_interval_scales[idx], &scaled))
+      return(0);
+
+    if(idx >= __time_interval_subsec_start_index)
+    {
+      int64_t extra_sec = scaled / 1000000000ULL;
+      int64_t rem_nsec  = scaled % 1000000000ULL;
+
+      if(!__add_int64_checked(total_sec, extra_sec, &total_sec))
+	return(0);
+
+      total_nsec += rem_nsec;
+      if(total_nsec >= 1000000000LL)
+      {
+	if(!__add_int64_checked(total_sec, 1ULL, &total_sec))
+	  return(0);
+
+	total_nsec -= 1000000000LL;
+      }
+    }
+    else
+    {
+      if(!__add_int64_checked(total_sec, scaled, &total_sec))
+	return(0);
+    }
+	
+    p = end;
+  }
+
+  *sec = total_sec;
+  *nsec = (int32_t)total_nsec;
+  return(1);
+}
+
+/* ------------------------------------------------------------------------- */
+
+int libconfig_format_time_interval(long long sec, long nsec,
+				   char *buf, size_t buflen)
+{
+  int total = 0;
+  int64_t rem[2];
+  
+  if((sec < 0) || (nsec < 0))
+    return(-1);
+
+  /* Normalize components */
+  rem[0] = sec + (nsec / 1000000000U);
+  rem[1] = nsec % 1000000000U;
+  
+  if((rem[0] == 0) && (rem[1] == 0))
+    return snprintf(buf, buflen, "0s");
+
+  for(size_t i = 0; i < __lengthof(__time_interval_units); ++i)
+  {
+    size_t bucket = (i >= __time_interval_subsec_start_index) ? 1 : 0;
+    uint64_t count = rem[bucket] / __time_interval_scales[i];
+    rem[bucket] %= __time_interval_scales[i];
+
+    if(count > 0)
+    {
+      size_t avail = ((buflen > (size_t)total)
+		      ? (buflen - (size_t)total)
+		      : 0);
+      int n = snprintf(buf ? (buf + total) : NULL, avail,
+		       "%lld%s", (long long)count,
+		       __time_interval_units[i]);
+      if(n < 0)
+	return(-1);
+
+      total += n;
+    }
+  }
+
+  return(total);
 }
 
 /* ------------------------------------------------------------------------- */

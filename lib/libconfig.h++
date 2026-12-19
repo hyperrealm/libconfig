@@ -161,6 +161,17 @@ class LIBCONFIGXX_API ParseException : public ConfigException
   const char *_error;
 };
 
+struct LIBCONFIGXX_API TimeInterval
+{
+  long long seconds;
+  long nanoseconds;
+
+  TimeInterval(long long sec, long nsec)
+  : seconds(sec), nanoseconds(nsec)
+  {
+  }
+};
+
 class LIBCONFIGXX_API Setting
 {
   friend class Config;
@@ -174,6 +185,7 @@ class LIBCONFIGXX_API Setting
     TypeInt,
     TypeInt64,
     TypeFloat,
+    TypeTimeInterval,
     TypeString,
     TypeBoolean,
     // aggregate types
@@ -211,6 +223,7 @@ class LIBCONFIGXX_API Setting
   operator unsigned long long() const;
   operator double() const;
   operator float() const;
+  operator TimeInterval() const;
   operator const char *() const;
   operator std::string() const;
 
@@ -223,6 +236,7 @@ class LIBCONFIGXX_API Setting
   Setting & operator=(const long long &value);
   Setting & operator=(const double &value);
   Setting & operator=(float value);
+  Setting & operator=(const TimeInterval &value);
   Setting & operator=(const char *value);
   Setting & operator=(const std::string &value);
 
@@ -244,6 +258,7 @@ class LIBCONFIGXX_API Setting
   bool lookupValue(const char *name, unsigned long long &value) const;
   bool lookupValue(const char *name, double &value) const;
   bool lookupValue(const char *name, float &value) const;
+  bool lookupValue(const char *name, TimeInterval &value) const;
   bool lookupValue(const char *name, const char *&value) const;
   bool lookupValue(const char *name, std::string &value) const;
 
@@ -269,6 +284,9 @@ class LIBCONFIGXX_API Setting
   inline bool lookupValue(const std::string &name, float &value) const
   { return(lookupValue(name.c_str(), value)); }
 
+  inline bool lookupValue(const std::string &name, TimeInterval &value) const
+  { return(lookupValue(name.c_str(), value)); }
+  
   inline bool lookupValue(const std::string &name, const char *&value) const
   { return(lookupValue(name.c_str(), value)); }
 
@@ -538,6 +556,7 @@ class LIBCONFIGXX_API Config
   bool lookupValue(const char *path, unsigned long long &value) const;
   bool lookupValue(const char *path, double &value) const;
   bool lookupValue(const char *path, float &value) const;
+  bool lookupValue(const char *path, TimeInterval &value) const;
   bool lookupValue(const char *path, const char *&value) const;
   bool lookupValue(const char *path, std::string &value) const;
 
@@ -563,6 +582,9 @@ class LIBCONFIGXX_API Config
   inline bool lookupValue(const std::string &path, float &value) const
   { return(lookupValue(path.c_str(), value)); }
 
+  inline bool lookupValue(const std::string &path, TimeInterval &value) const
+  { return(lookupValue(path.c_str(), value)); }
+  
   inline bool lookupValue(const std::string &path, const char *&value) const
   { return(lookupValue(path.c_str(), value)); }
 

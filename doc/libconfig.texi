@@ -6,8 +6,8 @@
 @setfilename libconfig.info
 @settitle libconfig
 
-@set edition 1.8.3
-@set update-date 22 Oct 2026
+@set edition 1.9
+@set update-date ?? ??? 2027
 @set subtitle-text A Library For Processing Structured Configuration Files
 @set author-text Mark A.@: Lindner
 
@@ -38,7 +38,7 @@
 
 @page
 @vskip 0pt plus 1filll
-Copyright @copyright{} 2004-2026  Mark A Lindner
+Copyright @copyright{} 2004-2027  Mark A Lindner
 
 Permission is granted to make and distribute verbatim copies of
 this manual provided the copyright notice and this permission notice
@@ -80,6 +80,7 @@ Version @value{edition}<br>
 * The C++ API::
 * Example Programs::
 * Other Bindings and Implementations::
+* Unit Testing with tinytest::
 * License::
 * Configuration File Grammar::
 * Function Index::
@@ -342,6 +343,7 @@ of the @i{libconfig++} library.
 * 64-bit Integer Values::
 * Floating Point Values::
 * Boolean Values::
+* Time Interval Values::
 * String Values::
 * Comments::
 * Include Directives::
@@ -364,8 +366,8 @@ associate names with values. A @dfn{value} can be one of the
 following:
 
 @itemize @bullet
-@item A @dfn{scalar value}: integer, 64-bit integer, floating-point number, boolean,
-or string
+@item A @dfn{scalar value}: integer, 64-bit integer, floating-point number,
+boolean, time interval, or string
 @item An @dfn{array}, which is a sequence of scalar values, all of which must have the same type
 @item A @dfn{group}, which is a collection of settings
 @item A @dfn{list}, which is a sequence of values of any type, including other lists
@@ -410,6 +412,7 @@ application:
     bitmask1 = 0x1FC3; // hex
     bitmask2 = 0b1011; // binary
     umask = 0o755; // octal
+    server_timeout = 5m30s; // time interval
   @};
 @};
 @end smallexample
@@ -585,7 +588,7 @@ decimal point, an optional leading sign character (@samp{+} or
 letter @samp{E} or @samp{e}, an optional sign character, and a series
 of one or more digits.
 
-@node Boolean Values, String Values, Floating Point Values, Configuration Files
+@node Boolean Values, Time Interval Values, Floating Point Values, Configuration Files
 @comment  node-name,  next,  previous,  up
 @section Boolean Values
 
@@ -593,6 +596,43 @@ of one or more digits.
 
 Boolean values may have one of the following values: @samp{true},
 @samp{false}, or any mixed-case variation thereof.
+
+@node Time Interval Values, Boolean Values, String Values, Configuration Files
+@comment  node-name,  next,  previous,  up
+@section Time Interval Values
+
+@cindex time interval
+@b{Since @i{v1.9}}
+
+A time interval represents a non-negative duration written as one or
+more unit-suffixed integers, ordered from largest unit to smallest,
+with no duplicate units.
+
+Supported units are days (@samp{d}), hours (@samp{h}), minutes
+(@samp{m}), seconds (@samp{s}), milliseconds (@samp{ms}), microseconds
+(@samp{us}), and nanoseconds (@samp{ns}). For example, the value
+@samp{5d18h34m53s} represents 5 days, 18 hours, 34 minutes, and 53
+seconds.
+
+When read from a configuration file, time intervals are normalized
+into canonical unit boundaries. If written back out, overflowed units
+roll over into larger ones; for instance, @samp{90s} becomes
+@samp{1m30s}.
+
+@tindex config_time_interval_t
+@tindex TimeInterval
+In memory, a time interval is stored as a simple structure with two
+members: @code{seconds} as a @i{long long} and @code{nanoseconds} as
+a @i{long}. The structure is named @code{config_time_interval_t} in
+the C API and @code{TimeInterval} in the C++ API.
+
+Because the seconds component is stored as a signed
+@code{long long}, the total normalized duration cannot exceed
+@code{LLONG_MAX} seconds (plus 999,999,999 nanoseconds).
+
+Since a time interval consists of two separate components, time
+interval values cannot be auto-converted to or from integers or
+floating point values.
 
 @node String Values, Comments, Boolean Values, Configuration Files
 @comment  node-name,  next,  previous,  up
@@ -1148,6 +1188,7 @@ logic.
 @deftypefunx int config_lookup_int64 (@w{const config_t * @var{config}}, @w{const char * @var{path}}, @w{long long * @var{value}})
 @deftypefunx int config_lookup_float (@w{const config_t * @var{config}}, @w{const char * @var{path}}, @w{double * @var{value}})
 @deftypefunx int config_lookup_bool (@w{const config_t * @var{config}}, @w{const char * @var{path}}, @w{int * @var{value}})
+@deftypefunx int config_lookup_time_interval (@w{const config_t * @var{config}}, @w{const char * @var{path}}, @w{config_time_interval_t * @var{value}})
 @deftypefunx int config_lookup_string (@w{const config_t * @var{config}}, @w{const char * @var{path}}, @w{const char ** @var{value}})
 
 These functions look up the value of the setting in the configuration
@@ -1206,6 +1247,7 @@ setting is returned as a @code{const} structure.
 @deftypefunx {long long} config_setting_get_int64 (@w{const config_setting_t * @var{setting}})
 @deftypefunx double config_setting_get_float (@w{const config_setting_t * @var{setting}})
 @deftypefunx int config_setting_get_bool (@w{const config_setting_t * @var{setting}})
+@deftypefunx config_time_interval_t config_setting_get_time_interval (@w{const config_setting_t * @var{setting}})
 @deftypefunx {const char *} config_setting_get_string (@w{const config_setting_t * @var{setting}})
 
 These functions return the value of the given @var{setting}. If the
@@ -1222,6 +1264,7 @@ caller.
 @deftypefunx int config_setting_get_int64_safe (@w{const config_setting_t * @var{setting}}, @w{long long *@var{value}})
 @deftypefunx int config_setting_get_float_safe (@w{const config_setting_t * @var{setting}}, @w{double *@var{value}})
 @deftypefunx int config_setting_get_bool_safe (@w{const config_setting_t * @var{setting}}, @w{int *@var{value}})
+@deftypefunx int config_setting_get_time_interval_safe (@w{const config_setting_t * @var{setting}}, @w{config_time_interval_t *@var{value}})
 @deftypefunx int config_setting_get_string_safe (@w{const config_setting_t * @var{setting}}, @w{const char **@var{value}})
 
 @b{Since @i{v1.8.1}}
@@ -1240,14 +1283,17 @@ enabled), they store its value at @var{value} and return
 @deftypefunx int config_setting_set_int64 (@w{config_setting_t * @var{setting}}, @w{long long @var{value}})
 @deftypefunx int config_setting_set_float (@w{config_setting_t * @var{setting}}, @w{double @var{value}})
 @deftypefunx int config_setting_set_bool (@w{config_setting_t * @var{setting}}, @w{int @var{value}})
+@deftypefunx int config_setting_set_time_interval (@w{config_setting_t * @var{setting}}, @w{config_time_interval_t @var{value}})
 @deftypefunx int config_setting_set_string (@w{config_setting_t * @var{setting}}, @w{const char *@var{value}})
 
 These functions set the value of the given @var{setting} to
-@var{value}. On success, they return @code{CONFIG_TRUE}. If
-the setting does not match the type of the value, they return
-@code{CONFIG_FALSE}. @code{config_setting_set_string()} makes a copy
-of the passed string @var{value}, so it may be subsequently freed or
-modified by the caller without affecting the value of the setting.
+@var{value}. On success, they return @code{CONFIG_TRUE}. If the
+setting does not match the type of the value, they return
+@code{CONFIG_FALSE}. @code{config_setting_set_time_interval()} stores
+the time interval in normalized
+form. @code{config_setting_set_string()} makes a copy of the passed
+string @var{value}, so it may be subsequently freed or modified by the
+caller without affecting the value of the setting.
 
 @end deftypefun
 
@@ -1255,6 +1301,7 @@ modified by the caller without affecting the value of the setting.
 @deftypefunx int config_setting_lookup_int64 (@w{const config_setting_t * @var{setting}}, @w{const char * @var{name}}, @w{long long * @var{value}})
 @deftypefunx int config_setting_lookup_float (@w{const config_setting_t * @var{setting}}, @w{const char * @var{name}}, @w{double * @var{value}})
 @deftypefunx int config_setting_lookup_bool (@w{const config_setting_t * @var{setting}}, @w{const char * @var{name}}, @w{int * @var{value}})
+@deftypefunx int config_setting_lookup_time_interval (@w{const config_setting_t * @var{setting}}, @w{const char * @var{name}}, @w{config_time_interval_t * @var{value}})
 @deftypefunx int config_setting_lookup_string (@w{const config_setting_t * @var{setting}}, @w{const char * @var{name}}, @w{const char ** @var{value}})
 
 These functions look up the value of the child setting named
@@ -1317,6 +1364,7 @@ range or if @var{setting} is not an array, list, or group.
 @deftypefunx {long long} config_setting_get_int64_elem (@w{const config_setting_t * @var{setting}}, @w{int @var{index}})
 @deftypefunx double config_setting_get_float_elem (@w{const config_setting_t * @var{setting}}, @w{int @var{index}})
 @deftypefunx int config_setting_get_bool_elem (@w{const config_setting_t * @var{setting}}, @w{int @var{index}})
+@deftypefunx config_time_interval_t config_setting_get_time_interval_elem (@w{const config_setting_t * @var{setting}}, @w{int @var{index}})
 @deftypefunx {const char *} config_setting_get_string_elem (@w{const config_setting_t * @var{setting}}, @w{int @var{index}})
 
 These functions return the value at the specified index @var{index} in the
@@ -1333,18 +1381,21 @@ by the caller.
 @deftypefunx {config_setting_t *} config_setting_set_int64_elem (@w{config_setting_t * @var{setting}}, @w{int @var{index}}, @w{long long @var{value}})
 @deftypefunx {config_setting_t *} config_setting_set_float_elem (@w{config_setting_t * @var{setting}}, @w{int @var{index}}, @w{double @var{value}})
 @deftypefunx {config_setting_t *} config_setting_set_bool_elem (@w{config_setting_t * @var{setting}}, @w{int @var{index}}, @w{int @var{value}})
+@deftypefunx {config_setting_t *} config_setting_set_time_interval_elem (@w{config_setting_t * @var{setting}}, @w{int @var{index}}, @w{config_time_interval_t @var{value}})
 @deftypefunx {config_setting_t *} config_setting_set_string_elem (@w{config_setting_t * @var{setting}}, @w{int @var{index}}, @w{const char * @var{value}})
 
-These functions set the value at the specified index @var{index} in the
-setting @var{setting} to @var{value}. If @var{index} is negative, a
-new element is added to the end of the array or list. On success,
+These functions set the value at the specified index @var{index} in
+the setting @var{setting} to @var{value}. If @var{index} is negative,
+a new element is added to the end of the array or list. On success,
 these functions return a pointer to the setting representing the
 element. If the setting is not an array or list, or if the setting is
 an array and the type of the array does not match the type of the
 value, or if @var{index} is out of range, they return
-@code{NULL}. @code{config_setting_set_string_elem()} makes a copy of
-the passed string @var{value}, so it may be subsequently freed or
-modified by the caller without affecting the value of the setting.
+@code{NULL}. @code{config_setting_set_time_interval_elem()} stores the
+time interval in normalized
+form. @code{config_setting_set_string_elem()} makes a copy of the
+passed string @var{value}, so it may be subsequently freed or modified
+by the caller without affecting the value of the setting.
 @end deftypefun
 
 @deftypefun {config_setting_t *} config_setting_add (@w{config_setting_t * @var{parent}}, @w{const char * @var{name}}, @w{int @var{type}})
@@ -1446,7 +1497,8 @@ This function returns the type of the given @var{setting}. The return
 value is one of the constants
 @code{CONFIG_TYPE_INT}, @code{CONFIG_TYPE_INT64}, @code{CONFIG_TYPE_FLOAT},
 @code{CONFIG_TYPE_STRING}, @code{CONFIG_TYPE_BOOL},
-@code{CONFIG_TYPE_ARRAY}, @code{CONFIG_TYPE_LIST}, or @code{CONFIG_TYPE_GROUP}.
+@code{CONFIG_TYPE_TIME_INTERVAL}, @code{CONFIG_TYPE_ARRAY},
+@code{CONFIG_TYPE_LIST}, or @code{CONFIG_TYPE_GROUP}.
 
 @end deftypefun
 
@@ -1905,6 +1957,9 @@ the configuration. They return @code{true} if the setting exists, and
 @deftypemethodx Config bool lookupValue (@w{const char *@var{path}}, @w{double &@var{value}}) const
 @deftypemethodx Config bool lookupValue (@w{const std::string &@var{path}}, @w{double &@var{value}}) const
 
+@deftypemethodx Config bool lookupValue (@w{const char *@var{path}}, @w{TimeInterval &@var{value}}) const
+@deftypemethodx Config bool lookupValue (@w{const std::string &@var{path}}, @w{TimeInterval &@var{value}}) const
+
 @deftypemethodx Config bool lookupValue (@w{const char *@var{path}}, @w{const char *&@var{value}}) const
 @deftypemethodx Config bool lookupValue (@w{const std::string &@var{path}}, @w{const char *&@var{value}}) const
 
@@ -1964,16 +2019,18 @@ remaining lookups are skipped entirely.
 @deftypemethodx Setting {} {operator unsigned long long ()} const
 @deftypemethodx Setting {} {operator float ()} const
 @deftypemethodx Setting {} {operator double ()} const
+@deftypemethodx Setting {} {operator TimeInterval ()} const
 @deftypemethodx Setting {} {operator const char * ()} const
 @deftypemethodx Setting {} {operator std::string ()} const
 @deftypemethodx Setting {const char *} c_str () const
 
 These cast operators allow a @code{Setting} object to be assigned to a
 variable of type @i{bool} if it is of type @code{TypeBoolean};
-@i{int}, @i{unsigned int}; @code{long long} or @code{unsigned long long} if
-it is of type @code{TypeInt64}, @i{float} or @i{double} if it is of type
-@code{TypeFloat}; or @w{@i{const char *}} or @i{std::string} if it is
-of type @code{TypeString}.
+@i{int}, @i{unsigned int}; @code{long long} or @code{unsigned long
+long} if it is of type @code{TypeInt64}, @i{float} or @i{double} if it
+is of type @code{TypeFloat}; @code{TimeInterval} if it is of type
+@code{TypeTimeInterval}, or @w{@i{const char *}} or @i{std::string} if
+it is of type @code{TypeString}.
 
 Values of type @code{TypeInt} or @code{TypeInt64} may be assigned to
 variables of type @i{long}, or @i{unsigned long}, depending on the
@@ -2080,15 +2137,17 @@ If the assignment is invalid due to a type mismatch, a
 @deftypemethodx Setting {Setting &} operator= (@w{const long long &@var{value}})
 @deftypemethodx Setting {Setting &} operator= (@w{float @var{value}})
 @deftypemethodx Setting {Setting &} operator= (@w{const double &@var{value}})
+@deftypemethodx Setting {Setting &} operator= (@w{const TimeInterval &@var{value}})
 @deftypemethodx Setting {Setting &} operator= (@w{const char *@var{value}})
 @deftypemethodx Setting {Setting &} operator= (@w{const std::string &@var{value}})
 
 These assignment operators allow values of type @i{bool}, @i{int},
-@i{long}, @i{long long}, @i{float}, @i{double}, @i{const char *}, and
-@i{std::string} to be assigned to a setting. In the case of strings,
-the library makes a copy of the passed string @var{value}, so it may
-be subsequently freed or modified by the caller without affecting the
-value of the setting.
+@i{long}, @i{long long}, @i{float}, @i{double}, @i{TimeInterval},
+@i{const char *}, and @i{std::string} to be assigned to a
+setting. Time intervals are stored in normalized form. In the case of
+strings, the library makes a copy of the passed string @var{value}, so
+it may be subsequently freed or modified by the caller without
+affecting the value of the setting.
 
 The following example code looks up a (presumably) integer setting
 and changes its value:
@@ -2163,6 +2222,9 @@ this setting. If requested setting is not found, a
 @deftypemethodx Setting bool lookupValue (@w{const char *@var{name}}, @w{double &@var{value}}) const
 @deftypemethodx Setting bool lookupValue (@w{const std::string &@var{name}}, @w{double &@var{value}}) const
 
+@deftypemethodx Setting bool lookupValue (@w{const char *@var{name}}, @w{TimeInterval &@var{value}}) const
+@deftypemethodx Setting bool lookupValue (@w{const std::string &@var{name}}, @w{TimeInterval &@var{value}}) const
+
 @deftypemethodx Setting bool lookupValue (@w{const char *@var{name}}, @w{const char *&@var{value}}) const
 @deftypemethodx Setting bool lookupValue (@w{const std::string &@var{name}}, @w{const char *&@var{value}}) const
 
@@ -2234,8 +2296,9 @@ This method adds a new element to the setting, which must be of type
 @code{TypeArray} or @code{TypeList}. If the setting is an array which
 currently has zero elements, the @var{type} parameter (which must be
 @code{TypeInt}, @code{TypeInt64}, @code{TypeFloat}, @code{TypeBool},
-or @code{TypeString}) determines the type for the array; otherwise it
-must match the type of the existing elements in the array.
+@code{TypeTimeInterval}, or @code{TypeString}) determines the type for
+the array; otherwise it must match the type of the existing elements
+in the array.
 
 The method returns the new setting on success. If @var{type} is a
 scalar type, the new setting will have a default value of 0, 0.0,
@@ -2315,8 +2378,8 @@ setting. When applied to the root setting, this method returns -1.
 @tindex Setting::Type
 This method returns the type of the setting. The
 @code{Setting::Type} enumeration consists of the following constants:
-@code{TypeInt}, @code{TypeInt64}, @code{TypeFloat}, @code{TypeString},
-@code{TypeBoolean}, @code{TypeArray}, @code{TypeList}, and
+@code{TypeInt}, @code{TypeInt64}, @code{TypeFloat}, @code{TypeTimeInterval},
+@code{TypeString}, @code{TypeBoolean}, @code{TypeArray}, @code{TypeList}, and
 @code{TypeGroup}.
 
 @end deftypemethod
@@ -2445,7 +2508,7 @@ wildcard includes. Note that this code will not compile on Windows.
 
 @end table
 
-@node Other Bindings and Implementations, License, Example Programs, Top
+@node Other Bindings and Implementations, Unit Testing with tinytest, Example Programs, Top
 @comment  node-name,  next,  previous,  up
 @chapter Other Bindings and Implementations
 @menu
@@ -2565,7 +2628,309 @@ file parser that is compatible with the syntax of @i{libconfig}
 configuration files. It may be found at
 @url{https://docs.rs/libconfig/latest/libconfig/}.
 
-@node License, Configuration File Grammar, Other Bindings and Implementations, Top
+@node Unit Testing with tinytest, License, Other Bindings and Implementations, Top
+@comment  node-name,  next,  previous,  up
+@chapter Unit Testing with tinytest
+
+@cindex tinytest
+@cindex unit testing
+@i{Libconfig} includes @i{tinytest}, a lightweight C unit-testing
+library located in the @file{tinytest} subdirectory of the
+distribution. @i{Tinytest} has no external dependencies and is used to
+implement the @i{libconfig} test suite, though it may also be used
+independently in other C projects.
+
+To use @i{tinytest}, include @file{tinytest.h} in your test source
+files and compile and link @file{tinytest.c} with your test executable:
+
+@sp 1
+@smallexample
+#include "tinytest.h"
+@end smallexample
+@sp 1
+
+@section Defining and Running Test Suites
+
+@cindex test suite
+A test suite is a named collection of test functions. Each test
+function is declared using the @code{TT_TEST} macro, which defines a
+@code{static void} function taking no arguments.
+
+Inside a test runner function (such as @code{main()}), a suite is
+created with @code{TT_SUITE_START}, populated with @code{TT_SUITE_TEST},
+executed with @code{TT_SUITE_RUN}, and destroyed with
+@code{TT_SUITE_END}. The number of failed tests can be inspected via
+@code{TT_SUITE_NUM_FAILURES}.
+
+@defmac TT_TEST (@var{name})
+Defines a test function named @var{name}.
+@end defmac
+
+@defmac TT_SUITE_START (@var{suite})
+Creates and initializes a new test suite identified by @var{suite}.
+@end defmac
+
+@defmac TT_SUITE_TEST (@var{suite}, @var{test})
+Adds the test function @var{test} (previously defined with
+@code{TT_TEST}) to @var{suite}.
+@end defmac
+
+@defmac TT_SUITE_RUN (@var{suite})
+Executes all tests registered in @var{suite} in the order they were
+added, printing test results to standard output.
+@end defmac
+
+@defmac TT_SUITE_NUM_FAILURES (@var{suite})
+Evaluates to the integer count of tests that failed during the
+execution of @var{suite}.
+@end defmac
+
+@defmac TT_SUITE_END (@var{suite})
+Destroys @var{suite} and frees all memory associated with it.
+@end defmac
+
+The following example demonstrates a minimal test program:
+
+@sp 1
+@cartouche
+@smallexample
+#include "tinytest.h"
+
+TT_TEST(test_addition)
+@{
+  TT_EXPECT_INT_EQ(1 + 1, 2);
+  TT_ASSERT_INT_NE(2 + 2, 5);
+@}
+
+TT_TEST(test_strings)
+@{
+  const char *s = "hello, world";
+  TT_ASSERT_PTR_NOTNULL(s);
+  TT_EXPECT_STR_EQ(s, "hello, world");
+@}
+
+int main(int argc, char **argv)
+@{
+  TT_SUITE_START(my_suite);
+  TT_SUITE_TEST(my_suite, test_addition);
+  TT_SUITE_TEST(my_suite, test_strings);
+  TT_SUITE_RUN(my_suite);
+
+  int failures = TT_SUITE_NUM_FAILURES(my_suite);
+  TT_SUITE_END(my_suite);
+
+  return (failures > 0) ? 1 : 0;
+@}
+@end smallexample
+@end cartouche
+@sp 1
+
+@section Expectations vs. Assertions
+
+@cindex expectations
+@cindex assertions
+@i{Tinytest} provides two variants of every test check macro:
+
+@itemize @bullet
+@item @code{TT_EXPECT_*} macros record a failure and print the file
+name, line number, expressions, and evaluated values if the condition
+is not met, then allow the current test function to continue executing.
+
+@item @code{TT_ASSERT_*} macros behave identically on failure, except
+that they immediately abort the current test function (via
+@code{longjmp()}) and proceed to the next test in the suite. Use
+assertions when subsequent checks in the same test depend on the
+condition holding (such as verifying that a pointer is non-null before
+dereferencing it).
+@end itemize
+
+@section Test Macros
+
+In the macro listings below, @var{a} and @var{b} are expressions of the
+appropriate type.
+
+@subsection Integer Comparisons
+
+These macros compare signed @code{int} values:
+
+@defmac TT_EXPECT_INT_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT_NE (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT_LT (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT_LT (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT_LE (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT_LE (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT_GT (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT_GT (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT_GE (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT_GE (@var{a}, @var{b})
+Verify that @var{a} is equal to (@code{EQ}), not equal to (@code{NE}),
+less than (@code{LT}), less than or equal to (@code{LE}), greater than
+(@code{GT}), or greater than or equal to (@code{GE}) @var{b}.
+@end defmac
+
+@subsection Unsigned Integer Comparisons
+
+These macros compare @code{unsigned int} values:
+
+@defmac TT_EXPECT_UINT_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT_NE (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT_LT (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT_LT (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT_LE (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT_LE (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT_GT (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT_GT (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT_GE (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT_GE (@var{a}, @var{b})
+Compare unsigned integer values @var{a} and @var{b} using the
+corresponding relational operator.
+@end defmac
+
+@subsection 64-bit Integer Comparisons
+
+These macros compare signed @code{long long} and @code{unsigned long long}
+values:
+
+@defmac TT_EXPECT_INT64_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT64_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT64_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT64_NE (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT64_LT (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT64_LT (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT64_LE (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT64_LE (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT64_GT (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT64_GT (@var{a}, @var{b})
+@defmacx TT_EXPECT_INT64_GE (@var{a}, @var{b})
+@defmacx TT_ASSERT_INT64_GE (@var{a}, @var{b})
+Compare signed 64-bit integer values @var{a} and @var{b}.
+@end defmac
+
+@defmac TT_EXPECT_UINT64_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT64_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT64_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT64_NE (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT64_LT (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT64_LT (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT64_LE (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT64_LE (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT64_GT (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT64_GT (@var{a}, @var{b})
+@defmacx TT_EXPECT_UINT64_GE (@var{a}, @var{b})
+@defmacx TT_ASSERT_UINT64_GE (@var{a}, @var{b})
+Compare unsigned 64-bit integer values @var{a} and @var{b}.
+@end defmac
+
+@subsection Floating-Point Comparisons
+
+These macros compare @code{double} values:
+
+@defmac TT_EXPECT_DOUBLE_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_DOUBLE_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_DOUBLE_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_DOUBLE_NE (@var{a}, @var{b})
+@defmacx TT_EXPECT_DOUBLE_LT (@var{a}, @var{b})
+@defmacx TT_ASSERT_DOUBLE_LT (@var{a}, @var{b})
+@defmacx TT_EXPECT_DOUBLE_LE (@var{a}, @var{b})
+@defmacx TT_ASSERT_DOUBLE_LE (@var{a}, @var{b})
+@defmacx TT_EXPECT_DOUBLE_GT (@var{a}, @var{b})
+@defmacx TT_ASSERT_DOUBLE_GT (@var{a}, @var{b})
+@defmacx TT_EXPECT_DOUBLE_GE (@var{a}, @var{b})
+@defmacx TT_ASSERT_DOUBLE_GE (@var{a}, @var{b})
+Compare floating-point values @var{a} and @var{b}.
+@end defmac
+
+@subsection String Comparisons
+
+These macros compare NUL-terminated C strings (@code{const char *})
+lexicographically:
+
+@defmac TT_EXPECT_STR_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_STR_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_STR_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_STR_NE (@var{a}, @var{b})
+@defmacx TT_EXPECT_STR_LT (@var{a}, @var{b})
+@defmacx TT_ASSERT_STR_LT (@var{a}, @var{b})
+@defmacx TT_EXPECT_STR_LE (@var{a}, @var{b})
+@defmacx TT_ASSERT_STR_LE (@var{a}, @var{b})
+@defmacx TT_EXPECT_STR_GT (@var{a}, @var{b})
+@defmacx TT_ASSERT_STR_GT (@var{a}, @var{b})
+@defmacx TT_EXPECT_STR_GE (@var{a}, @var{b})
+@defmacx TT_ASSERT_STR_GE (@var{a}, @var{b})
+Compare strings @var{a} and @var{b}.
+@end defmac
+
+@subsection Pointer Comparisons
+
+These macros compare pointer addresses (@code{const void *}):
+
+@defmac TT_EXPECT_PTR_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_PTR_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_PTR_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_PTR_NE (@var{a}, @var{b})
+Verify that pointers @var{a} and @var{b} are equal or not equal.
+@end defmac
+
+@defmac TT_EXPECT_PTR_NULL (@var{a})
+@defmacx TT_ASSERT_PTR_NULL (@var{a})
+@defmacx TT_EXPECT_PTR_NOTNULL (@var{a})
+@defmacx TT_ASSERT_PTR_NOTNULL (@var{a})
+Verify that pointer @var{a} is @code{NULL} or non-@code{NULL}.
+@end defmac
+
+@subsection Boolean Checks
+
+These macros evaluate integer truth values:
+
+@defmac TT_EXPECT_TRUE (@var{a})
+@defmacx TT_ASSERT_TRUE (@var{a})
+Verify that @var{a} evaluates to a non-zero (true) value.
+@end defmac
+
+@defmac TT_EXPECT_FALSE (@var{a})
+@defmacx TT_ASSERT_FALSE (@var{a})
+Verify that @var{a} evaluates to zero (false).
+@end defmac
+
+@subsection File Comparisons
+
+These macros compare the contents of two files specified by file path
+strings @var{a} and @var{b} (@code{const char *}):
+
+@defmac TT_EXPECT_FILE_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_FILE_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_FILE_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_FILE_NE (@var{a}, @var{b})
+Verify that the files at paths @var{a} and @var{b} are byte-for-byte
+identical or different.
+@end defmac
+
+@defmac TT_EXPECT_TXTFILE_EQ (@var{a}, @var{b})
+@defmacx TT_ASSERT_TXTFILE_EQ (@var{a}, @var{b})
+@defmacx TT_EXPECT_TXTFILE_NE (@var{a}, @var{b})
+@defmacx TT_ASSERT_TXTFILE_NE (@var{a}, @var{b})
+Verify that the text files at paths @var{a} and @var{b} are identical
+or different, normalizing line endings.
+@end defmac
+
+@subsection Unconditional Failure and Utilities
+
+@defmac TT_FAIL (@var{format}, ...)
+
+Unconditionally marks the current test as failed, printing a
+@code{printf}-formatted message along with the file name and line
+number, and aborts the current test function.
+@end defmac
+@deftypefun tt_bool_t tt_file_exists (@w{const char *@var{file}})
+A utility function that returns @code{TT_TRUE} (1) if @var{file}
+exists, or @code{TT_FALSE} (0) otherwise.
+@end deftypefun
+
+@node License, Configuration File Grammar, Unit Testing with tinytest, Top
 @comment  node-name,  next,  previous,  up
 @appendix License
 
@@ -2613,6 +2978,7 @@ directives are not part of the grammar, so they are not included here.
     | <hex>
     | <hex64>
     | <float>
+    | <timeinterval>
     | <string>
 
 <scalar-value-list> ::=
@@ -2661,6 +3027,8 @@ Terminals are defined below as regular expressions:
 @code{0[xX]([0-9A-Fa-f])@{1,16@}L(L)?}
 @item @code{<float>} @tab
 @code{([-+]?([0-9]*)?\.[0-9]*([eE][-+]?[0-9]+)?)|([-+]?([0-9]+)(\.[0-9]*)?[eE][-+]?[0-9]+)}
+@item @code{<timeinterval>} @tab
+@code{([0-9]+(d|h|m|s|ms|us|ns))+}
 @end multitable
 
 @sp 1

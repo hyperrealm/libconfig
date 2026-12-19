@@ -44,6 +44,7 @@ extern size_t libconfig_size_add(size_t a, size_t b);
 #define __new(T) (T *)libconfig_calloc(1, sizeof(T)) /* zeroed */
 #define __delete(P) free((void *)(P))
 #define __zero(P) memset((void *)(P), 0, sizeof(*P))
+#define __lengthof(A) (sizeof(A) / sizeof(A[0]))
 
 extern int libconfig_parse_integer(const char *s, int base, long long *val,
                                    int *is_long);
@@ -65,3 +66,10 @@ extern void libconfig_format_double(double val, int precision, int sci_ok,
                                     const struct libconfig_locale *loc);
 
 extern char *libconfig_format_bin(int64_t val, char *buf);
+
+extern int libconfig_parse_time_interval(const char *s,
+					 long long *sec,
+					 long *nsec);
+
+extern int libconfig_format_time_interval(long long sec, long nsec,
+					  char *buf, size_t buflen);

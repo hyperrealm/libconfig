@@ -64,6 +64,8 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 static const char *__io_error = "file I/O error";
 static const char *__size_error = "input too large";
 
+static const config_time_interval_t __zero_time_interval = { 0, 0 };
+
 static void __config_list_destroy(config_list_t *list);
 static void __config_write_setting(const config_t *config,
                                    const config_setting_t *setting,
@@ -111,10 +113,7 @@ static void __config_write_value(const config_t *config,
                                  int format, int depth, FILE *stream,
                                  const struct libconfig_locale *locale)
 {
-  /* Long enough for a 64-bit binary value + NULL terminator, and for a
-     float: %f never switches to an exponent, so it must hold every integer
-     digit of DBL_MAX; only fractional digits may be truncated. */
-  char value_buf[DBL_MAX_10_EXP + 64];
+  char value_buf[128];
 
   switch(type)
   {
@@ -184,6 +183,16 @@ static void __config_write_value(const config_t *config,
             config, CONFIG_OPTION_ALLOW_SCIENTIFIC_NOTATION);
       libconfig_format_double(value->fval, config->float_precision, sci_ok,
                               value_buf, sizeof(value_buf), locale);
+      fputs(value_buf, stream);
+      break;
+    }
+
+    /* time interval */
+    case CONFIG_TYPE_TIME_INTERVAL:
+    {
+      libconfig_format_time_interval(value->tval.seconds,
+				     value->tval.nanoseconds,
+				     value_buf, sizeof(value_buf));
       fputs(value_buf, stream);
       break;
     }
@@ -1372,6 +1381,51 @@ int config_setting_set_bool(config_setting_t *setting, int value)
 
 /* ------------------------------------------------------------------------- */
 
+config_time_interval_t config_setting_get_time_interval(
+  const config_setting_t *setting)
+{
+  config_assert(setting != NULL);
+
+  return((setting->type == CONFIG_TYPE_TIME_INTERVAL)
+	 ? setting->value.tval
+	 : __zero_time_interval);
+}
+
+/* ------------------------------------------------------------------------- */
+
+int config_setting_get_time_interval_safe(
+  const config_setting_t *setting, config_time_interval_t *value)
+{
+  config_assert(setting != NULL);
+  config_assert(value != NULL);
+
+  if(setting->type == CONFIG_TYPE_TIME_INTERVAL)
+  {
+    *value = setting->value.tval;
+    return(CONFIG_TRUE);
+  }
+
+  return(CONFIG_FALSE);
+}
+
+/* ------------------------------------------------------------------------- */
+
+int config_setting_set_time_interval(config_setting_t *setting,
+				     config_time_interval_t value)
+{
+  config_assert(setting != NULL);
+
+  if(setting->type == CONFIG_TYPE_NONE)
+    setting->type = CONFIG_TYPE_TIME_INTERVAL;
+  else if(setting->type != CONFIG_TYPE_TIME_INTERVAL)
+    return(CONFIG_FALSE);
+
+  setting->value.tval = value;
+  return(CONFIG_TRUE);
+}
+
+/* ------------------------------------------------------------------------- */
+
 const char *config_setting_get_string(const config_setting_t *setting)
 {
   config_assert(setting != NULL);
@@ -1627,6 +1681,30 @@ int config_lookup_bool(const config_t *config, const char *path, int *value)
 
 /* ------------------------------------------------------------------------- */
 
+int config_lookup_time_interval(const config_t *config,
+				const char *path,
+				config_time_interval_t *value)
+{
+  const config_setting_t *s;
+
+  config_assert(config != NULL);
+  config_assert(path != NULL);
+  config_assert(value != NULL);
+
+  s = config_lookup(config, path);
+  if(! s)
+    return(CONFIG_FALSE);
+
+  if(config_setting_type(s) != CONFIG_TYPE_TIME_INTERVAL)
+    return(CONFIG_FALSE);
+
+  *value = config_setting_get_time_interval(s);
+
+  return(CONFIG_TRUE);
+}
+
+/* ------------------------------------------------------------------------- */
+
 int config_setting_get_int_elem(const config_setting_t *setting, int idx)
 {
   const config_setting_t *element;
@@ -1816,6 +1894,58 @@ config_setting_t *config_setting_set_bool_elem(config_setting_t *setting,
     return(NULL);
 
   if(! config_setting_set_bool(element, value))
+    return(NULL);
+
+  return(element);
+}
+
+/* ------------------------------------------------------------------------- */
+
+config_time_interval_t config_setting_get_time_interval_elem(
+  const config_setting_t *setting, int idx)
+{
+  config_setting_t *element;
+
+  config_assert(setting != NULL);
+
+  element = config_setting_get_elem(setting, idx);
+
+  if(! element)
+    return(__zero_time_interval);
+
+  if(element->type != CONFIG_TYPE_TIME_INTERVAL)
+    return(__zero_time_interval);
+
+  return(element->value.tval);
+}
+
+/* ------------------------------------------------------------------------- */
+
+config_setting_t *config_setting_set_time_interval_elem(
+  config_setting_t *setting, int idx, config_time_interval_t value)
+{
+  config_setting_t *element = NULL;
+
+  config_assert(setting != NULL);
+
+  if((setting->type != CONFIG_TYPE_ARRAY)
+     && (setting->type != CONFIG_TYPE_LIST))
+    return(NULL);
+
+  if(idx < 0)
+  {
+    if(! __config_list_checktype(setting, CONFIG_TYPE_TIME_INTERVAL))
+      return(NULL);
+
+    element = __config_setting_create(setting, NULL, CONFIG_TYPE_TIME_INTERVAL);
+  }
+  else
+    element = config_setting_get_elem(setting, idx);
+
+  if(! element)
+    return(NULL);
+
+  if(! config_setting_set_time_interval(element, value))
     return(NULL);
 
   return(element);

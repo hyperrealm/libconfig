@@ -46,15 +46,16 @@ extern "C" {
 
 #include <stdio.h>
 
-#define CONFIG_TYPE_NONE    0
-#define CONFIG_TYPE_GROUP   1
-#define CONFIG_TYPE_INT     2
-#define CONFIG_TYPE_INT64   3
-#define CONFIG_TYPE_FLOAT   4
-#define CONFIG_TYPE_STRING  5
-#define CONFIG_TYPE_BOOL    6
-#define CONFIG_TYPE_ARRAY   7
-#define CONFIG_TYPE_LIST    8
+#define CONFIG_TYPE_NONE          0
+#define CONFIG_TYPE_GROUP         1
+#define CONFIG_TYPE_INT           2
+#define CONFIG_TYPE_INT64         3
+#define CONFIG_TYPE_FLOAT         4
+#define CONFIG_TYPE_TIME_INTERVAL 5
+#define CONFIG_TYPE_STRING        6
+#define CONFIG_TYPE_BOOL          7
+#define CONFIG_TYPE_ARRAY         8
+#define CONFIG_TYPE_LIST          9
 
 #define CONFIG_FORMAT_DEFAULT  0
 #define CONFIG_FORMAT_HEX      1
@@ -73,12 +74,19 @@ extern "C" {
 #define CONFIG_TRUE  (1)
 #define CONFIG_FALSE (0)
 
+typedef struct config_time_interval_t
+{
+  long long seconds;
+  long nanoseconds;
+} config_time_interval_t;
+
 typedef union config_value_t
 {
   int ival;
   long long llval;
   double fval;
   char *sval;
+  config_time_interval_t tval;
   struct config_list_t *list;
 } config_value_t;
 
@@ -189,6 +197,8 @@ extern LIBCONFIG_API double config_setting_get_float(
   const config_setting_t *setting);
 extern LIBCONFIG_API int config_setting_get_bool(
   const config_setting_t *setting);
+extern LIBCONFIG_API config_time_interval_t config_setting_get_time_interval(
+  const config_setting_t *setting);
 extern LIBCONFIG_API const char *config_setting_get_string(
   const config_setting_t *setting);
 
@@ -200,6 +210,8 @@ extern LIBCONFIG_API int config_setting_get_float_safe(
   const config_setting_t *setting, double *value);
 extern LIBCONFIG_API int config_setting_get_bool_safe(
   const config_setting_t *setting, int *value);
+extern LIBCONFIG_API int config_setting_get_time_interval_safe(
+  const config_setting_t *setting, config_time_interval_t *value);
 extern LIBCONFIG_API int config_setting_get_string_safe(
   const config_setting_t *setting, const char **value);
 
@@ -211,6 +223,9 @@ extern LIBCONFIG_API int config_setting_lookup_float(
   const config_setting_t *setting, const char *name, double *value);
 extern LIBCONFIG_API int config_setting_lookup_bool(
   const config_setting_t *setting, const char *name, int *value);
+extern LIBCONFIG_API int config_setting_lookup_time_interval(
+  const config_setting_t *setting, const char *name,
+  config_time_interval_t *value);
 extern LIBCONFIG_API int config_setting_lookup_string(
   const config_setting_t *setting, const char *name, const char **value);
 
@@ -222,6 +237,8 @@ extern LIBCONFIG_API int config_setting_set_float(config_setting_t *setting,
                                                   double value);
 extern LIBCONFIG_API int config_setting_set_bool(config_setting_t *setting,
                                                  int value);
+extern LIBCONFIG_API int config_setting_set_time_interval(
+  config_setting_t *setting, config_time_interval_t value);
 extern LIBCONFIG_API int config_setting_set_string(config_setting_t *setting,
                                                    const char *value);
 
@@ -238,6 +255,8 @@ extern LIBCONFIG_API double config_setting_get_float_elem(
   const config_setting_t *setting, int idx);
 extern LIBCONFIG_API int config_setting_get_bool_elem(
   const config_setting_t *setting, int idx);
+extern LIBCONFIG_API config_time_interval_t config_setting_get_time_interval_elem(
+  const config_setting_t *setting, int idx);
 extern LIBCONFIG_API const char *config_setting_get_string_elem(
   const config_setting_t *setting, int idx);
 
@@ -249,6 +268,8 @@ extern LIBCONFIG_API config_setting_t *config_setting_set_float_elem(
   config_setting_t *setting, int idx, double value);
 extern LIBCONFIG_API config_setting_t *config_setting_set_bool_elem(
   config_setting_t *setting, int idx, int value);
+extern LIBCONFIG_API config_setting_t *config_setting_set_time_interval_elem(
+  config_setting_t *setting, int idx, config_time_interval_t value);
 extern LIBCONFIG_API config_setting_t *config_setting_set_string_elem(
   config_setting_t *setting, int idx, const char *value);
 
@@ -337,6 +358,9 @@ extern LIBCONFIG_API int config_lookup_float(const config_t *config,
                                              const char *path, double *value);
 extern LIBCONFIG_API int config_lookup_bool(const config_t *config,
                                             const char *path, int *value);
+extern LIBCONFIG_API int config_lookup_time_interval(const config_t *config,
+						     const char *path,
+						     config_time_interval_t *value);
 extern LIBCONFIG_API int config_lookup_string(const config_t *config,
                                               const char *path,
                                               const char **value);

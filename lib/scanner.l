@@ -64,6 +64,7 @@ bin               0[bB]([01]){1,64}(L(L)?)?
 oct               0[oOqQ]([0-7]){1,21}(L(L)?)?
 hex               0[Xx]([0-9A-Fa-f]){1,16}(L(L)?)?
 hexchar           \\[Xx][0-9A-Fa-f]{2}
+timeinterval      ([0-9]+(d|h|m|s|ms|us|ns))+
 float             ([-+]?([0-9]*)?\.[0-9]*([eE][-+]?[0-9]+)?)|([-+]?([0-9]+)(\.[0-9]*)?[eE][-+]?[0-9]+)
 include_open ^[ \t]*@include[ \t]+\"
 
@@ -236,6 +237,14 @@ include_open ^[ \t]*@include[ \t]+\"
                       yylval->ival = (int)llval;
                       return(TOK_HEX);
                     }
+                  }
+{timeinterval}    {
+                    if(!libconfig_parse_time_interval(yytext,
+						      &(yylval->tval.seconds),
+						      &(yylval->tval.nanoseconds)))
+		       return(TOK_ERROR);
+
+		    return(TOK_TIME_INTERVAL);
                   }
 \[                { return(TOK_ARRAY_START); }
 \]                { return(TOK_ARRAY_END); }

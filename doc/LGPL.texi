@@ -3,7 +3,6 @@
 @c %**start of header
 
 @c All text is ignored before the setfilename.
-@setfilename LGPL.info
 
 @center GNU LESSER GENERAL PUBLIC LICENSE
 @center Version 2.1, February 1999

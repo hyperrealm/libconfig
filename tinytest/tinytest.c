@@ -137,8 +137,11 @@ static tt_bool_t __tt_compare_files_text(const char *file1, const char *file2,
   fclose(fp2);
 
   if(!matched && verbose)
-    printf("files \"%s\" and \"%s\" differ starting at line %d, char %d\n",
-           file1, file2, line, character);
+    printf("files \"%s\" and \"%s\" differ starting at line %d, char %d\n"
+	   "A: %s\n"
+	   "B: %s\n"
+	   "   %*s^\n",
+           file1, file2, line, character, buf1, buf2, character, " ");
 
   return(matched);
 }
@@ -296,7 +299,7 @@ void tt_suite_run(tt_testsuite_t *suite)
     }
     else
     {
-      printf("[ OK ] %s\n\n", suite->current_test->name);
+      printf("[PASS] %s\n\n", suite->current_test->name);
     }
   }
 
