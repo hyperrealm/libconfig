@@ -1683,6 +1683,79 @@ TT_TEST(SubstituteByteInInput)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(StringTypes)
+{
+  typedef struct
+  {
+    const char *input;
+    const char *expected_string_val;
+    int expected_format;
+  } string_case_t;
+
+  static const string_case_t cases[] = {
+    { "s = \"Hello, world.\" \" These are all \" \"escaped strings.\"",
+      "Hello, world. These are all escaped strings.",
+      CONFIG_FORMAT_DEFAULT
+    },
+    {
+      "s = \"Hello, world.\" \" One of these \" 'is \\not\\ \"escaped\".'",
+      "Hello, world. One of these is \\not\\ \"escaped\".",
+      CONFIG_FORMAT_DEFAULT
+    },
+    {
+      "s = 'Hello, world.' ' All of these ' 'are literal strings.'",
+      "Hello, world. All of these are literal strings.",
+      CONFIG_FORMAT_LITERAL
+    }
+  };
+
+  const size_t ncases = sizeof(cases) / sizeof(cases[0]);
+  for (size_t i = 0; i < ncases; ++i)
+  {
+    config_t cfg;
+    config_setting_t *setting;
+    const char *str;
+    
+    config_init(&cfg);
+
+    TT_ASSERT_TRUE(config_read_string(&cfg, cases[i].input));
+
+    setting = config_lookup(&cfg, "s");
+    TT_ASSERT_PTR_NOTNULL(setting);
+
+    str = config_setting_get_string(setting);
+    TT_EXPECT_STR_EQ(str, cases[i].expected_string_val);
+    TT_EXPECT_INT_EQ(config_setting_get_format(setting),
+		     cases[i].expected_format);
+
+    config_destroy(&cfg);
+  }
+  
+}
+
+TT_TEST(UnterminatedStrings)
+{
+  static const char *string_cases[] = { "s = 'This literal string is unterminated.",
+					"s = 'This sequence' ' ends in an ' 'unterminated string.",
+					"s = '\n'\n",
+					"s = \"This escaped string is unterminated.\n",
+					NULL };
+  const char **string_case;
+
+  for (string_case = string_cases; *string_case; ++string_case)
+  {
+    config_t cfg;
+
+    config_init(&cfg);
+
+    TT_EXPECT_FALSE(config_read_string(&cfg, *string_case));
+
+    config_destroy(&cfg);
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+
 int main(int argc, char **argv)
 {
   int failures;
@@ -1722,6 +1795,8 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, ThreadLocaleUnchanged);
   TT_SUITE_TEST(LibConfigTests, ArrayAddElementType);
   TT_SUITE_TEST(LibConfigTests, SubstituteByteInInput);
+  TT_SUITE_TEST(LibConfigTests, StringTypes);
+  TT_SUITE_TEST(LibConfigTests, UnterminatedStrings);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);

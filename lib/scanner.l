@@ -118,13 +118,14 @@ include_open ^[ \t]*@include[ \t]+\"
                   }
 
 \'                { BEGIN LITERAL_STRING; }
-<LITERAL_STRING>\n|\r {
+<LITERAL_STRING>[\n\r] {
                     free(libconfig_scanctx_take_string(yyextra));
+		    BEGIN INITIAL;
 		    return(TOK_ERROR);
                   }
-<LITERAL_STRING><<EOF>>
-                  {
+<LITERAL_STRING><<EOF>> {
                     free(libconfig_scanctx_take_string(yyextra));
+		    BEGIN INITIAL;
 		    return(TOK_ERROR);
                   }
 <LITERAL_STRING>[^'\r\n]+ {
