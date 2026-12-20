@@ -421,7 +421,7 @@ simple_value:
     if(IN_ARRAY() || IN_LIST())
     {
       config_setting_t *e = config_setting_set_time_interval_elem(
-	ctx->parent, -1, (config_time_interval_t)$1);
+	ctx->parent, -1, $1);
       if(! e)
       {
         libconfig_yyerror(scanner, ctx, scan_ctx, err_array_elem_type);

@@ -41,8 +41,8 @@ extern "C" {
 #endif /* WIN32/64 */
 
 #define LIBCONFIG_VER_MAJOR    1
-#define LIBCONFIG_VER_MINOR    8
-#define LIBCONFIG_VER_REVISION 3
+#define LIBCONFIG_VER_MINOR    9
+#define LIBCONFIG_VER_REVISION 0
 
 #include <stdio.h>
 

@@ -3087,9 +3087,9 @@ Terminals are defined below as regular expressions:
 @item @code{<bin64>} @tab
 @code{0[bB]([01])@{1,64@}L(L)?}
 @item @code{<oct>} @tab
-@code{0[oOqQ]([0-7])@{1,10@}}
+@code{0[oOqQ]([0-7])@{1,11@}}
 @item @code{<oct64>} @tab
-@code{0[oOqQ]([0-7])@{1,21@}L(L)?}
+@code{0[oOqQ]([0-7])@{1,22@}L(L)?}
 @item @code{<hex>} @tab
 @code{0[xX]([0-9A-Fa-f])@{1,8@}}
 @item @code{<hex64>} @tab

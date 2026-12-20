@@ -218,7 +218,7 @@ size_t libconfig_size_add(size_t a, size_t b)
 int libconfig_parse_integer(const char *s, int base, long long *val,
                             int *is_long)
 {
-char *endptr;
+  char *endptr;
   int errsave = errno;
   int has_long_suffix = 0;
   int fits_u32 = 0;

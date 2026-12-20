@@ -1678,7 +1678,7 @@ yyreduce:
     if(IN_ARRAY() || IN_LIST())
     {
       config_setting_t *e = config_setting_set_time_interval_elem(
-	ctx->parent, -1, (config_time_interval_t)(yyvsp[0].tval));
+	ctx->parent, -1, (yyvsp[0].tval));
       if(! e)
       {
         libconfig_yyerror(scanner, ctx, scan_ctx, err_array_elem_type);

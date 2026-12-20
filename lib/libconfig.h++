@@ -40,8 +40,8 @@
 #endif /* WIN32 */
 
 #define LIBCONFIGXX_VER_MAJOR    1
-#define LIBCONFIGXX_VER_MINOR    8
-#define LIBCONFIGXX_VER_REVISION 3
+#define LIBCONFIGXX_VER_MINOR    9
+#define LIBCONFIGXX_VER_REVISION 0
 
 #if __cplusplus < 201103L
 #define LIBCONFIGXX_NOEXCEPT throw()
