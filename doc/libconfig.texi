@@ -129,8 +129,9 @@ concurrent threads at the same time.
 wrappers in other languages.
 
 @item A simple, structured configuration file format that is more
-readable and compact than XML and more flexible than the obsolete but
-prevalent Windows ``INI'' file format.
+readable and compact than XML and more flexible than the archaic but
+still widespread Windows ``INI'' file format--or derivatives that awkwardly
+bolt on support for hierarchy.
 
 @item A low-footprint implementation (just 37K for the C library and 76K for
 the C++ library) that is suitable for memory-constrained systems.
@@ -559,22 +560,38 @@ integers expressed in binary (base 2), octal (base 8), and hexadecimal
 (base 16). A binary value with 32 or less digits and no trailing `L'
 will always be parsed as a 32-bit integer, while a binary value with
 33 to 64 digits @i{or} with a trailing `L' will always be parsed as a
-64-bit integer. Similarly, an octal value with 10 or less digits and
-no trailing `L' will always be parsed as a 32-bit integer, while an
-octal value with 11 to 21 digits @i{or} with a trailing `L' will
-always be parsed as a 64-bit integer.  And finally, a hexadecimal
-value with 8 or less digits and no trailing `L' will always be parsed
-as a 32-bit integer, while a hexadecimal value with 9 to 16 digits
+64-bit integer. Similarly, an octal value with 10 or less digits (or
+11 digits if the leading digit is `0', `1', or `2') and no trailing
+`L' will always be parsed as a 32-bit integer, while an octal value
+with 11 to 21 digits (or 22 digits if the leading digit is `0' or `1')
 @i{or} with a trailing `L' will always be parsed as a 64-bit integer.
+And finally, a hexadecimal value with 8 or less digits and no trailing
+`L' will always be parsed as a 32-bit integer, while a hexadecimal
+value with 9 to 16 digits @i{or} with a trailing `L' will always be
+parsed as a 64-bit integer.
 
-The @i{integer} and @i{64-bit integer} setting types are interchangeable to the
-extent that a conversion between the corresponding native types would not
-result in an overflow or underflow. For example, a @i{long long} value can be
-written to a setting that has an @i{integer} type, if that value is within the
-range of an @i{int}. This rule applies to every API function or method that
-reads a value from or writes a value to a setting: if the type conversion would
-not result in an overflow or underflow, then the call will succeed, and
-otherwise it will fail. This behavior was not well-defined prior to version 1.7
+The @i{integer} and @i{64-bit integer} setting types are
+interchangeable to the extent that a conversion between the
+corresponding native types would not result in an overflow or
+underflow. For example, a @i{long long} value can be written to a
+setting that has an @i{integer} type, if that value is within the
+range of an @i{int}. This rule applies to every API function or method
+that reads a value from or writes a value to a setting: if the type
+conversion would not result in an overflow or underflow, then the call
+will succeed, and otherwise it will fail.
+
+@cindex bitmasks
+Note that a binary, octal, or hexadecimal literal parsed as a 64-bit
+integer because of its digit count can still convert to a 32-bit
+integer if its signed 64-bit value fits in the signed 32-bit
+range. For example, @samp{0xFFFFFFFFFFFFFFFF} (16 hex digits) is
+stored as a 64-bit integer, but its signed value is @samp{-1}, so it
+can convert to a 32-bit integer. Take care with integer conversions
+when a setting represents a bitmask or flags: sign extension,
+narrowing, or reading a 64-bit value as a 32-bit integer can alter
+high bits or shift positions unexpectedly.
+
+This behavior was not well-defined prior to version 1.7
 of the library.
 
 @node Floating Point Values, Boolean Values, 64-bit Integer Values, Configuration Files

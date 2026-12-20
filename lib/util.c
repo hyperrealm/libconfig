@@ -218,34 +218,59 @@ size_t libconfig_size_add(size_t a, size_t b)
 int libconfig_parse_integer(const char *s, int base, long long *val,
                             int *is_long)
 {
-  char *endptr;
+char *endptr;
   int errsave = errno;
+  int has_long_suffix = 0;
+  int fits_u32 = 0;
 
   errno = 0;
-  *val = strtoll(s, &endptr, base);
 
-  /* Only unsuffixed non-decimal values use 32-bit signed interpretation. */
-  if((base != 10) && (*endptr != 'L')
-     && (*val > INT32_MAX) && (*val <= UINT32_MAX))
-    *val = (long long)(int)*val;
+  if(base == 10)
+  {
+    *val = strtoll(s, &endptr, base);
+  }
+  else
+  {
+    unsigned long long uval = strtoull(s, &endptr, base);
+    int64_t s64;
 
-  *is_long = ((*val < INT32_MIN) || (*val > INT32_MAX));
+    if (errno)
+    {
+      errno = errsave;
+      return 0; /* parse error */
+    }
 
-  /* Check for trailing L's. */
+    /* Reinterpret parsed unsigned 64-bit bits as signed 64-bit. */
+    memcpy(&s64, &uval, sizeof(s64));
+
+    fits_u32 = (uval <= UINT32_MAX);
+
+    if((*endptr != 'L') && fits_u32)
+      *val = (long long)(int32_t)(uint32_t)uval;
+    else
+      *val = (long long)s64;
+  }
+
+  /* Consume trailing L's first so *is_long reflects both range and suffix. */
   while(!errno && *endptr == 'L')
   {
-    *is_long = 1;
+    has_long_suffix = 1;
     ++endptr;
   }
 
   if(*endptr || errno)
   {
     errno = errsave;
-    return(0);  /* parse error */
+    return 0; /* parse error */
   }
-  errno = errsave;
 
-  return(1);
+  if(base == 10)
+    *is_long = has_long_suffix || (*val < INT32_MIN) || (*val > INT32_MAX);
+  else
+    *is_long = has_long_suffix || !fits_u32;
+
+  errno = errsave;
+  return 1;
 }
 
 /* ------------------------------------------------------------------------- */

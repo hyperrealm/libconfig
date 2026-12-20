@@ -1044,74 +1044,160 @@ TT_TEST(NonDecimalInt64Suffix)
 
 /* ------------------------------------------------------------------------- */
 
-TT_TEST(BinaryAndHex)
+TT_TEST(IntegerBases)
 {
-  const char *buf;
+  typedef struct
+  {
+    const char *name;
+    const char *literal;
+    int expected_type;     /* CONFIG_TYPE_INT or CONFIG_TYPE_INT64 */
+    long long expected_val;
+    int expected_format;   /* e.g. CONFIG_FORMAT_DEFAULT */
+    int check_int;           /* 1 to verify config_lookup_int succeeds */
+    int expected_int_val;    /* used when check_int == 1 */
+  } bin_hex_case_t;
+  
+  static const bin_hex_case_t cases[] = {
+    /* Binary cases */
+    { "largest_32bit_bin",
+      "0b11111111111111111111111111111111",
+      CONFIG_TYPE_INT, -1LL, CONFIG_FORMAT_BIN, 1, -1 },
+    { "largest_64bit_bin",
+      "0b1111111111111111111111111111111111111111111111111111111111111111",
+      CONFIG_TYPE_INT64, -1LL, CONFIG_FORMAT_BIN, 1, -1 },
+    { "bin_int32_min",
+      "0b10000000000000000000000000000000",
+      CONFIG_TYPE_INT, (long long)TT_INT32_MIN, CONFIG_FORMAT_BIN, 1, TT_INT32_MIN },
+    { "somebin",
+      "0b1010101",
+      CONFIG_TYPE_INT, 85LL, CONFIG_FORMAT_BIN, 1, 85 },
+    { "somebigbin",
+      "0b111111111111111111111111111111111L",
+      CONFIG_TYPE_INT64, 0x1ffffffffLL, CONFIG_FORMAT_BIN, 0, 0 },
+    { "someautobigbin",
+      "0b111111111111111111111111111111111",
+      CONFIG_TYPE_INT64, 0x1ffffffffLL, CONFIG_FORMAT_BIN, 0, 0 },
+    { "bin_int32_max",
+      "0b01111111111111111111111111111111",
+      CONFIG_TYPE_INT, (long long)TT_INT32_MAX, CONFIG_FORMAT_BIN, 1, TT_INT32_MAX },
+    { "bin_int64_min",
+      "0b1000000000000000000000000000000000000000000000000000000000000000",
+      CONFIG_TYPE_INT64, TT_INT64_MIN, CONFIG_FORMAT_BIN, 0, 0 },
+    { "bin_int64_max",
+      "0b0111111111111111111111111111111111111111111111111111111111111111",
+      CONFIG_TYPE_INT64, TT_INT64_MAX, CONFIG_FORMAT_BIN, 0, 0 },
+
+    /* Octal cases */
+    { "largest_32bit_oct",
+      "0o37777777777",
+      CONFIG_TYPE_INT, -1LL, CONFIG_FORMAT_OCT, 1, -1 },
+    { "largest_64bit_oct",
+      "0o1777777777777777777777",
+      CONFIG_TYPE_INT64, -1LL, CONFIG_FORMAT_OCT, 1, -1 },
+    { "somebigoctal",
+      "0o7777777777777",
+      CONFIG_TYPE_INT64, 549755813887LL, CONFIG_FORMAT_OCT, 0, 0 },
+    { "oct_int32_min",
+      "0o20000000000",
+      CONFIG_TYPE_INT, (long long)TT_INT32_MIN, CONFIG_FORMAT_OCT, 1, TT_INT32_MIN },
+    { "oct_int32_max",
+      "0o17777777777",
+      CONFIG_TYPE_INT, (long long)TT_INT32_MAX, CONFIG_FORMAT_OCT, 1, TT_INT32_MAX },
+    { "oct_int64_min",
+      "0o1000000000000000000000",
+      CONFIG_TYPE_INT64, TT_INT64_MIN, CONFIG_FORMAT_OCT, 0, 0 },
+    { "oct_int64_max",
+      "0o777777777777777777777",
+      CONFIG_TYPE_INT64, TT_INT64_MAX, CONFIG_FORMAT_OCT, 0, 0 },
+
+    /* Hexadecimal cases */
+    { "largest_32bit_hex",
+      "0xFFFFFFFF",
+      CONFIG_TYPE_INT, -1LL, CONFIG_FORMAT_HEX, 1, -1 },
+    { "largest_64bit_hex",
+      "0xFFFFFFFFFFFFFFFF",
+      CONFIG_TYPE_INT64, -1LL, CONFIG_FORMAT_HEX, 1, -1 },
+    { "somehex",
+      "0xbeef",
+      CONFIG_TYPE_INT, 48879LL, CONFIG_FORMAT_HEX, 1, 48879 },
+    { "negativehex",
+      "0xaabbccdd",
+      CONFIG_TYPE_INT, -1430532899LL, CONFIG_FORMAT_HEX, 1, -1430532899 },
+    { "someautobighex",
+      "0x100000000",
+      CONFIG_TYPE_INT64, 0x100000000LL, CONFIG_FORMAT_HEX, 0, 0 },
+    { "somebighex",
+      "0x100000000L",
+      CONFIG_TYPE_INT64, 0x100000000LL, CONFIG_FORMAT_HEX, 0, 0 },
+    { "hex_int32_min",
+      "0x80000000",
+      CONFIG_TYPE_INT, (long long)TT_INT32_MIN, CONFIG_FORMAT_HEX, 1, TT_INT32_MIN },
+    { "hex_int32_max",
+      "0x7FFFFFFF",
+      CONFIG_TYPE_INT, (long long)TT_INT32_MAX, CONFIG_FORMAT_HEX, 1, TT_INT32_MAX },
+    { "hex_int64_min",
+      "0x8000000000000000",
+      CONFIG_TYPE_INT64, TT_INT64_MIN, CONFIG_FORMAT_HEX, 0, 0 },
+    { "hex_int64_max",
+      "0x7FFFFFFFFFFFFFFF",
+      CONFIG_TYPE_INT64, TT_INT64_MAX, CONFIG_FORMAT_HEX, 0, 0 }
+  };
+
+  const size_t ncases = sizeof(cases) / sizeof(cases[0]);
+  char buf[8192];
+  size_t pos = 0;
   config_t cfg;
   int rc;
-  int ival;
-  long long llval;
+
+  buf[0] = '\0';
+  for (size_t i = 0; i < ncases; ++i)
+  {
+    int written = snprintf(buf + pos, sizeof(buf) - pos, "%s=%s;\n",
+                           cases[i].name, cases[i].literal);
+    TT_ASSERT_TRUE(written > 0 && (pos + (size_t)written) < sizeof(buf));
+    pos += (size_t)written;
+  }
 
   config_init(&cfg);
 
-  buf = "somebin=0b1010101;\n"
-        "somehex=0xbeef;\n"
-        "negativehex=0xaabbccdd;\n"
-        "someautobighex=0x100000000;\n"
-        "someautobigbin=0b111111111111111111111111111111111;" // 33 bits
-        "largestintbin=0b11111111111111111111111111111111;" // 32 bits
-        "somebighex=0x100000000L;\n"
-        "somebigbin=0b111111111111111111111111111111111L;"
-        "somebigoctal=0o7777777777777;"
-    ;
-
   rc = config_read_string(&cfg, buf);
+  if (!rc)
+  {
+    printf("error on line %d: %s\n", config_error_line(&cfg),
+           config_error_text(&cfg));
+  }
   TT_ASSERT_TRUE(rc);
 
-  rc = config_lookup_int(&cfg, "somebin", &ival);
-  TT_ASSERT_TRUE(rc);
-  TT_ASSERT_INT_EQ(ival, 85);
+  for (size_t i = 0; i < ncases; ++i)
+  {
+    const bin_hex_case_t *tc = &cases[i];
+    config_setting_t *setting = config_lookup(&cfg, tc->name);
+    int ival = 0;
+    long long llval = 0;
 
-  rc = config_lookup_int(&cfg, "somehex", &ival);
-  TT_ASSERT_TRUE(rc);
-  TT_ASSERT_INT_EQ(ival, 48879);
+    TT_ASSERT_TRUE(setting != NULL);
+    TT_ASSERT_INT_EQ(config_setting_type(setting), tc->expected_type);
+    TT_ASSERT_INT_EQ(config_setting_get_format(setting), tc->expected_format);
 
-  rc = config_lookup_int64(&cfg, "someautobighex", &llval);
-  TT_ASSERT_TRUE(rc);
-  printf("some auto big hex: %lld\n", llval);
-  TT_ASSERT_INT64_EQ(llval, 0x100000000LL);
+    if (tc->check_int)
+    {
+      rc = config_lookup_int(&cfg, tc->name, &ival);
+      TT_ASSERT_TRUE(rc);
+      TT_ASSERT_INT_EQ(ival, tc->expected_int_val);
+    }
+    else if (tc->expected_type == CONFIG_TYPE_INT64)
+    {
+      rc = config_lookup_int(&cfg, tc->name, &ival);
+      TT_ASSERT_FALSE(rc);
+    }
 
-  rc = config_lookup_int64(&cfg, "someautobigbin", &llval);
-  printf("some auto big bin: %lld\n", llval);
-  TT_ASSERT_TRUE(rc);
-  TT_ASSERT_INT64_EQ(llval, 0x1ffffffffLL);
-
-  rc = config_lookup_int(&cfg, "someautobigbin", &ival);
-  TT_ASSERT_FALSE(rc);
-
-  rc = config_lookup_int64(&cfg, "somebighex", &llval);
-  TT_ASSERT_TRUE(rc);
-  TT_ASSERT_INT64_EQ(llval, 0x100000000LL);
-
-  rc = config_lookup_int64(&cfg, "somebigbin", &llval);
-  TT_ASSERT_TRUE(rc);
-  TT_ASSERT_INT64_EQ(llval, 0x1ffffffffLL);
-
-  rc = config_lookup_int(&cfg, "largestintbin", &ival);
-  TT_ASSERT_TRUE(rc);
-  TT_ASSERT_INT_EQ(ival, -1);
-
-  rc = config_lookup_int(&cfg, "somebigoctal", &ival);
-  TT_ASSERT_FALSE(rc);
-
-  rc = config_lookup_int64(&cfg, "somebigoctal", &llval);
-  TT_ASSERT_TRUE(rc);
-  TT_ASSERT_INT64_EQ(llval, 549755813887LL);
-
-  rc = config_lookup_int(&cfg, "negativehex", &ival);
-  printf("negativehex: %d\n", ival);
-  TT_ASSERT_TRUE(rc);
-  TT_ASSERT_INT_EQ(ival, -1430532899);
+    if (tc->expected_type == CONFIG_TYPE_INT64)
+    {
+      rc = config_lookup_int64(&cfg, tc->name, &llval);
+      TT_ASSERT_TRUE(rc);
+      TT_ASSERT_INT64_EQ(llval, tc->expected_val);
+    }
+  }
 
   parse_and_compare("./testdata/binhex.cfg", "./testdata/binhex.cfg");
 
@@ -1625,7 +1711,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, ErrorStateOnReread);
   TT_SUITE_TEST(LibConfigTests, ReadStream);
   TT_SUITE_TEST(LibConfigTests, NonDecimalInt64Suffix);
-  TT_SUITE_TEST(LibConfigTests, BinaryAndHex);
+  TT_SUITE_TEST(LibConfigTests, IntegerBases);
   TT_SUITE_TEST(LibConfigTests, BinaryIntegerRoundTrip);
   TT_SUITE_TEST(LibConfigTests, AutoConvertIntegerToFloat);
   TT_SUITE_TEST(LibConfigTests, WriteLargeFloat);

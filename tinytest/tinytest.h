@@ -32,6 +32,11 @@ typedef int tt_bool_t;
 #define TT_TRUE (1)
 #define TT_FALSE (0)
 
+#define TT_INT32_MIN (-2147483648)
+#define TT_INT32_MAX (2147483647)
+#define TT_INT64_MAX (9223372036854775807LL)
+#define TT_INT64_MIN (-TT_INT64_MAX - 1)
+
 typedef struct tt_test_t
 {
   const char *name;
