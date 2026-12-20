@@ -37,6 +37,7 @@ set(libsrc
     wincompat.h
     grammar.c
     libconfig.c
+    parsectx.c
     scanctx.c
     scanner.c
     strbuf.c
