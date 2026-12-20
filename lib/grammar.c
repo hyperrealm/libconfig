@@ -171,20 +171,21 @@ extern int libconfig_yydebug;
     TOK_OCT64 = 266,               /* TOK_OCT64  */
     TOK_FLOAT = 267,               /* TOK_FLOAT  */
     TOK_STRING = 268,              /* TOK_STRING  */
-    TOK_NAME = 269,                /* TOK_NAME  */
-    TOK_TIME_INTERVAL = 270,       /* TOK_TIME_INTERVAL  */
-    TOK_EQUALS = 271,              /* TOK_EQUALS  */
-    TOK_NEWLINE = 272,             /* TOK_NEWLINE  */
-    TOK_ARRAY_START = 273,         /* TOK_ARRAY_START  */
-    TOK_ARRAY_END = 274,           /* TOK_ARRAY_END  */
-    TOK_LIST_START = 275,          /* TOK_LIST_START  */
-    TOK_LIST_END = 276,            /* TOK_LIST_END  */
-    TOK_COMMA = 277,               /* TOK_COMMA  */
-    TOK_GROUP_START = 278,         /* TOK_GROUP_START  */
-    TOK_GROUP_END = 279,           /* TOK_GROUP_END  */
-    TOK_SEMICOLON = 280,           /* TOK_SEMICOLON  */
-    TOK_GARBAGE = 281,             /* TOK_GARBAGE  */
-    TOK_ERROR = 282                /* TOK_ERROR  */
+    TOK_LITERAL_STRING = 269,      /* TOK_LITERAL_STRING  */
+    TOK_NAME = 270,                /* TOK_NAME  */
+    TOK_TIME_INTERVAL = 271,       /* TOK_TIME_INTERVAL  */
+    TOK_EQUALS = 272,              /* TOK_EQUALS  */
+    TOK_NEWLINE = 273,             /* TOK_NEWLINE  */
+    TOK_ARRAY_START = 274,         /* TOK_ARRAY_START  */
+    TOK_ARRAY_END = 275,           /* TOK_ARRAY_END  */
+    TOK_LIST_START = 276,          /* TOK_LIST_START  */
+    TOK_LIST_END = 277,            /* TOK_LIST_END  */
+    TOK_COMMA = 278,               /* TOK_COMMA  */
+    TOK_GROUP_START = 279,         /* TOK_GROUP_START  */
+    TOK_GROUP_END = 280,           /* TOK_GROUP_END  */
+    TOK_SEMICOLON = 281,           /* TOK_SEMICOLON  */
+    TOK_GARBAGE = 282,             /* TOK_GARBAGE  */
+    TOK_ERROR = 283                /* TOK_ERROR  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -204,20 +205,21 @@ extern int libconfig_yydebug;
 #define TOK_OCT64 266
 #define TOK_FLOAT 267
 #define TOK_STRING 268
-#define TOK_NAME 269
-#define TOK_TIME_INTERVAL 270
-#define TOK_EQUALS 271
-#define TOK_NEWLINE 272
-#define TOK_ARRAY_START 273
-#define TOK_ARRAY_END 274
-#define TOK_LIST_START 275
-#define TOK_LIST_END 276
-#define TOK_COMMA 277
-#define TOK_GROUP_START 278
-#define TOK_GROUP_END 279
-#define TOK_SEMICOLON 280
-#define TOK_GARBAGE 281
-#define TOK_ERROR 282
+#define TOK_LITERAL_STRING 269
+#define TOK_NAME 270
+#define TOK_TIME_INTERVAL 271
+#define TOK_EQUALS 272
+#define TOK_NEWLINE 273
+#define TOK_ARRAY_START 274
+#define TOK_ARRAY_END 275
+#define TOK_LIST_START 276
+#define TOK_LIST_END 277
+#define TOK_COMMA 278
+#define TOK_GROUP_START 279
+#define TOK_GROUP_END 280
+#define TOK_SEMICOLON 281
+#define TOK_GARBAGE 282
+#define TOK_ERROR 283
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
@@ -231,7 +233,7 @@ union YYSTYPE
   char *sval;
   config_time_interval_t tval;
 
-#line 235 "grammar.c"
+#line 237 "grammar.c"
 
 };
 typedef union YYSTYPE YYSTYPE;
@@ -264,40 +266,41 @@ enum yysymbol_kind_t
   YYSYMBOL_TOK_OCT64 = 11,                 /* TOK_OCT64  */
   YYSYMBOL_TOK_FLOAT = 12,                 /* TOK_FLOAT  */
   YYSYMBOL_TOK_STRING = 13,                /* TOK_STRING  */
-  YYSYMBOL_TOK_NAME = 14,                  /* TOK_NAME  */
-  YYSYMBOL_TOK_TIME_INTERVAL = 15,         /* TOK_TIME_INTERVAL  */
-  YYSYMBOL_TOK_EQUALS = 16,                /* TOK_EQUALS  */
-  YYSYMBOL_TOK_NEWLINE = 17,               /* TOK_NEWLINE  */
-  YYSYMBOL_TOK_ARRAY_START = 18,           /* TOK_ARRAY_START  */
-  YYSYMBOL_TOK_ARRAY_END = 19,             /* TOK_ARRAY_END  */
-  YYSYMBOL_TOK_LIST_START = 20,            /* TOK_LIST_START  */
-  YYSYMBOL_TOK_LIST_END = 21,              /* TOK_LIST_END  */
-  YYSYMBOL_TOK_COMMA = 22,                 /* TOK_COMMA  */
-  YYSYMBOL_TOK_GROUP_START = 23,           /* TOK_GROUP_START  */
-  YYSYMBOL_TOK_GROUP_END = 24,             /* TOK_GROUP_END  */
-  YYSYMBOL_TOK_SEMICOLON = 25,             /* TOK_SEMICOLON  */
-  YYSYMBOL_TOK_GARBAGE = 26,               /* TOK_GARBAGE  */
-  YYSYMBOL_TOK_ERROR = 27,                 /* TOK_ERROR  */
-  YYSYMBOL_YYACCEPT = 28,                  /* $accept  */
-  YYSYMBOL_configuration = 29,             /* configuration  */
-  YYSYMBOL_setting_list = 30,              /* setting_list  */
-  YYSYMBOL_setting_list_optional = 31,     /* setting_list_optional  */
-  YYSYMBOL_setting_terminator = 32,        /* setting_terminator  */
-  YYSYMBOL_setting = 33,                   /* setting  */
-  YYSYMBOL_34_1 = 34,                      /* $@1  */
-  YYSYMBOL_array = 35,                     /* array  */
-  YYSYMBOL_36_2 = 36,                      /* $@2  */
-  YYSYMBOL_list = 37,                      /* list  */
-  YYSYMBOL_38_3 = 38,                      /* $@3  */
-  YYSYMBOL_value = 39,                     /* value  */
-  YYSYMBOL_string = 40,                    /* string  */
-  YYSYMBOL_simple_value = 41,              /* simple_value  */
-  YYSYMBOL_value_list = 42,                /* value_list  */
-  YYSYMBOL_value_list_optional = 43,       /* value_list_optional  */
-  YYSYMBOL_simple_value_list = 44,         /* simple_value_list  */
-  YYSYMBOL_simple_value_list_optional = 45, /* simple_value_list_optional  */
-  YYSYMBOL_group = 46,                     /* group  */
-  YYSYMBOL_47_4 = 47                       /* $@4  */
+  YYSYMBOL_TOK_LITERAL_STRING = 14,        /* TOK_LITERAL_STRING  */
+  YYSYMBOL_TOK_NAME = 15,                  /* TOK_NAME  */
+  YYSYMBOL_TOK_TIME_INTERVAL = 16,         /* TOK_TIME_INTERVAL  */
+  YYSYMBOL_TOK_EQUALS = 17,                /* TOK_EQUALS  */
+  YYSYMBOL_TOK_NEWLINE = 18,               /* TOK_NEWLINE  */
+  YYSYMBOL_TOK_ARRAY_START = 19,           /* TOK_ARRAY_START  */
+  YYSYMBOL_TOK_ARRAY_END = 20,             /* TOK_ARRAY_END  */
+  YYSYMBOL_TOK_LIST_START = 21,            /* TOK_LIST_START  */
+  YYSYMBOL_TOK_LIST_END = 22,              /* TOK_LIST_END  */
+  YYSYMBOL_TOK_COMMA = 23,                 /* TOK_COMMA  */
+  YYSYMBOL_TOK_GROUP_START = 24,           /* TOK_GROUP_START  */
+  YYSYMBOL_TOK_GROUP_END = 25,             /* TOK_GROUP_END  */
+  YYSYMBOL_TOK_SEMICOLON = 26,             /* TOK_SEMICOLON  */
+  YYSYMBOL_TOK_GARBAGE = 27,               /* TOK_GARBAGE  */
+  YYSYMBOL_TOK_ERROR = 28,                 /* TOK_ERROR  */
+  YYSYMBOL_YYACCEPT = 29,                  /* $accept  */
+  YYSYMBOL_configuration = 30,             /* configuration  */
+  YYSYMBOL_setting_list = 31,              /* setting_list  */
+  YYSYMBOL_setting_list_optional = 32,     /* setting_list_optional  */
+  YYSYMBOL_setting_terminator = 33,        /* setting_terminator  */
+  YYSYMBOL_setting = 34,                   /* setting  */
+  YYSYMBOL_35_1 = 35,                      /* $@1  */
+  YYSYMBOL_array = 36,                     /* array  */
+  YYSYMBOL_37_2 = 37,                      /* $@2  */
+  YYSYMBOL_list = 38,                      /* list  */
+  YYSYMBOL_39_3 = 39,                      /* $@3  */
+  YYSYMBOL_value = 40,                     /* value  */
+  YYSYMBOL_string = 41,                    /* string  */
+  YYSYMBOL_simple_value = 42,              /* simple_value  */
+  YYSYMBOL_value_list = 43,                /* value_list  */
+  YYSYMBOL_value_list_optional = 44,       /* value_list_optional  */
+  YYSYMBOL_simple_value_list = 45,         /* simple_value_list  */
+  YYSYMBOL_simple_value_list_optional = 46, /* simple_value_list_optional  */
+  YYSYMBOL_group = 47,                     /* group  */
+  YYSYMBOL_48_4 = 48                       /* $@4  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -308,7 +311,7 @@ typedef enum yysymbol_kind_t yysymbol_kind_t;
 /* These declarations are provided to suppress compiler warnings. */
 extern int libconfig_yylex(YYSTYPE *, void *);
 
-#line 312 "grammar.c"
+#line 315 "grammar.c"
 
 
 #ifdef short
@@ -632,19 +635,19 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  6
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   53
+#define YYLAST   56
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  28
+#define YYNTOKENS  29
 /* YYNNTS -- Number of nonterminals.  */
 #define YYNNTS  20
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  46
+#define YYNRULES  48
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  52
+#define YYNSTATES  54
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   282
+#define YYMAXUTOK   283
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -686,7 +689,7 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     1,     2,     3,     4,
        5,     6,     7,     8,     9,    10,    11,    12,    13,    14,
       15,    16,    17,    18,    19,    20,    21,    22,    23,    24,
-      25,    26,    27
+      25,    26,    27,    28
 };
 
 #if YYDEBUG
@@ -695,9 +698,9 @@ static const yytype_int16 yyrline[] =
 {
        0,   101,   101,   103,   107,   108,   111,   113,   116,   118,
      119,   124,   123,   143,   142,   166,   165,   188,   189,   190,
-     191,   195,   196,   200,   220,   242,   264,   286,   308,   330,
-     352,   374,   396,   414,   433,   461,   462,   463,   466,   468,
-     472,   473,   474,   477,   479,   484,   483
+     191,   195,   196,   198,   200,   205,   225,   247,   269,   291,
+     313,   335,   357,   379,   401,   419,   438,   476,   477,   478,
+     481,   483,   487,   488,   489,   492,   494,   499,   498
 };
 #endif
 
@@ -716,14 +719,14 @@ static const char *const yytname[] =
   "\"end of file\"", "error", "\"invalid token\"", "TOK_BOOLEAN",
   "TOK_INTEGER", "TOK_HEX", "TOK_BIN", "TOK_OCT", "TOK_INTEGER64",
   "TOK_HEX64", "TOK_BIN64", "TOK_OCT64", "TOK_FLOAT", "TOK_STRING",
-  "TOK_NAME", "TOK_TIME_INTERVAL", "TOK_EQUALS", "TOK_NEWLINE",
-  "TOK_ARRAY_START", "TOK_ARRAY_END", "TOK_LIST_START", "TOK_LIST_END",
-  "TOK_COMMA", "TOK_GROUP_START", "TOK_GROUP_END", "TOK_SEMICOLON",
-  "TOK_GARBAGE", "TOK_ERROR", "$accept", "configuration", "setting_list",
-  "setting_list_optional", "setting_terminator", "setting", "$@1", "array",
-  "$@2", "list", "$@3", "value", "string", "simple_value", "value_list",
-  "value_list_optional", "simple_value_list", "simple_value_list_optional",
-  "group", "$@4", YY_NULLPTR
+  "TOK_LITERAL_STRING", "TOK_NAME", "TOK_TIME_INTERVAL", "TOK_EQUALS",
+  "TOK_NEWLINE", "TOK_ARRAY_START", "TOK_ARRAY_END", "TOK_LIST_START",
+  "TOK_LIST_END", "TOK_COMMA", "TOK_GROUP_START", "TOK_GROUP_END",
+  "TOK_SEMICOLON", "TOK_GARBAGE", "TOK_ERROR", "$accept", "configuration",
+  "setting_list", "setting_list_optional", "setting_terminator", "setting",
+  "$@1", "array", "$@2", "list", "$@3", "value", "string", "simple_value",
+  "value_list", "value_list_optional", "simple_value_list",
+  "simple_value_list_optional", "group", "$@4", YY_NULLPTR
 };
 
 static const char *
@@ -747,12 +750,12 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-       1,   -20,    19,     1,   -20,     6,   -20,   -20,    -2,   -20,
+       1,   -20,    20,     1,   -20,     8,   -20,   -20,    -2,   -20,
      -20,   -20,   -20,   -20,   -20,   -20,   -20,   -20,   -20,   -20,
-     -20,   -20,   -20,   -20,   -20,   -20,    -5,    10,   -20,   -20,
-      38,    -2,     1,   -20,   -20,   -20,   -20,   -20,     2,     7,
-     -20,     3,     9,     1,     8,    38,   -20,    -2,   -20,   -20,
-     -20,   -20
+     -20,   -20,   -20,   -20,   -20,   -20,   -20,    -5,    10,   -20,
+     -20,    40,    -2,     1,   -20,   -20,   -20,   -20,   -20,   -20,
+       3,     7,   -20,     5,    11,     1,     4,    40,   -20,    -2,
+     -20,   -20,   -20,   -20
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -760,12 +763,12 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       2,    11,     0,     3,     4,     0,     1,     5,     0,    23,
-      24,    26,    28,    30,    25,    27,    29,    31,    32,    21,
-      33,    13,    15,    45,    18,    19,     8,    34,    17,    20,
-      43,    38,     6,    10,     9,    12,    22,    40,    44,     0,
-      35,    39,     0,     7,     0,    42,    14,    37,    16,    46,
-      41,    36
+       2,    11,     0,     3,     4,     0,     1,     5,     0,    25,
+      26,    28,    30,    32,    27,    29,    31,    33,    34,    21,
+      22,    35,    13,    15,    47,    18,    19,     8,    36,    17,
+      20,    45,    40,     6,    10,     9,    12,    23,    24,    42,
+      46,     0,    37,    41,     0,     7,     0,    44,    14,    39,
+      16,    48,    43,    38
 };
 
 /* YYPGOTO[NTERM-NUM].  */
@@ -778,8 +781,8 @@ static const yytype_int8 yypgoto[] =
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,     2,     3,    44,    35,     4,     5,    24,    30,    25,
-      31,    26,    27,    28,    41,    42,    38,    39,    29,    32
+       0,     2,     3,    46,    36,     4,     5,    25,    31,    26,
+      32,    27,    28,    29,    43,    44,    40,    41,    30,    33
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -788,43 +791,43 @@ static const yytype_int8 yydefgoto[] =
 static const yytype_int8 yytable[] =
 {
        7,     9,    10,    11,    12,    13,    14,    15,    16,    17,
-      18,    19,    40,    20,    37,     1,    21,    33,    22,     6,
-      34,    23,     8,    36,    45,    47,    46,     0,    51,    50,
-      48,    43,    49,     0,     0,     0,     0,     0,     0,     0,
-       7,     9,    10,    11,    12,    13,    14,    15,    16,    17,
-      18,    19,     0,    20
+      18,    19,    20,    42,    21,    39,     1,    22,    34,    23,
+       6,    35,    24,    37,    38,     8,    47,    48,    49,    51,
+      53,    52,    45,    50,     0,     0,     0,     0,     0,     0,
+       0,     0,     7,     9,    10,    11,    12,    13,    14,    15,
+      16,    17,    18,    19,    20,     0,    21
 };
 
 static const yytype_int8 yycheck[] =
 {
        3,     3,     4,     5,     6,     7,     8,     9,    10,    11,
-      12,    13,    31,    15,    30,    14,    18,    22,    20,     0,
-      25,    23,    16,    13,    22,    22,    19,    -1,    47,    45,
-      21,    32,    24,    -1,    -1,    -1,    -1,    -1,    -1,    -1,
-      43,     3,     4,     5,     6,     7,     8,     9,    10,    11,
-      12,    13,    -1,    15
+      12,    13,    14,    32,    16,    31,    15,    19,    23,    21,
+       0,    26,    24,    13,    14,    17,    23,    20,    23,    25,
+      49,    47,    33,    22,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    -1,    45,     3,     4,     5,     6,     7,     8,     9,
+      10,    11,    12,    13,    14,    -1,    16
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,    14,    29,    30,    33,    34,     0,    33,    16,     3,
+       0,    15,    30,    31,    34,    35,     0,    34,    17,     3,
        4,     5,     6,     7,     8,     9,    10,    11,    12,    13,
-      15,    18,    20,    23,    35,    37,    39,    40,    41,    46,
-      36,    38,    47,    22,    25,    32,    13,    41,    44,    45,
-      39,    42,    43,    30,    31,    22,    19,    22,    21,    24,
-      41,    39
+      14,    16,    19,    21,    24,    36,    38,    40,    41,    42,
+      47,    37,    39,    48,    23,    26,    33,    13,    14,    42,
+      45,    46,    40,    43,    44,    31,    32,    23,    20,    23,
+      22,    25,    42,    40
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    28,    29,    29,    30,    30,    31,    31,    32,    32,
-      32,    34,    33,    36,    35,    38,    37,    39,    39,    39,
-      39,    40,    40,    41,    41,    41,    41,    41,    41,    41,
-      41,    41,    41,    41,    41,    42,    42,    42,    43,    43,
-      44,    44,    44,    45,    45,    47,    46
+       0,    29,    30,    30,    31,    31,    32,    32,    33,    33,
+      33,    35,    34,    37,    36,    39,    38,    40,    40,    40,
+      40,    41,    41,    41,    41,    42,    42,    42,    42,    42,
+      42,    42,    42,    42,    42,    42,    42,    43,    43,    43,
+      44,    44,    45,    45,    45,    46,    46,    48,    47
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
@@ -832,9 +835,9 @@ static const yytype_int8 yyr2[] =
 {
        0,     2,     0,     1,     1,     2,     0,     1,     0,     1,
        1,     0,     5,     0,     4,     0,     4,     1,     1,     1,
-       1,     1,     2,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     1,     1,     1,     1,     3,     2,     0,     1,
-       1,     3,     2,     0,     1,     0,     4
+       1,     1,     1,     2,     2,     1,     1,     1,     1,     1,
+       1,     1,     1,     1,     1,     1,     1,     1,     3,     2,
+       0,     1,     1,     3,     2,     0,     1,     0,     4
 };
 
 
@@ -1046,7 +1049,7 @@ yydestruct (const char *yymsg,
     case YYSYMBOL_TOK_STRING: /* TOK_STRING  */
 #line 97 "grammar.y"
             { free(((*yyvaluep).sval)); }
-#line 1050 "grammar.c"
+#line 1053 "grammar.c"
         break;
 
       default:
@@ -1334,7 +1337,7 @@ yyreduce:
       CAPTURE_PARSE_POS(ctx->setting);
     }
   }
-#line 1338 "grammar.c"
+#line 1341 "grammar.c"
     break;
 
   case 13: /* $@2: %empty  */
@@ -1352,7 +1355,7 @@ yyreduce:
       ctx->setting = NULL;
     }
   }
-#line 1356 "grammar.c"
+#line 1359 "grammar.c"
     break;
 
   case 14: /* array: TOK_ARRAY_START $@2 simple_value_list_optional TOK_ARRAY_END  */
@@ -1361,7 +1364,7 @@ yyreduce:
     if(ctx->parent)
       ctx->parent = ctx->parent->parent;
   }
-#line 1365 "grammar.c"
+#line 1368 "grammar.c"
     break;
 
   case 15: /* $@3: %empty  */
@@ -1379,7 +1382,7 @@ yyreduce:
       ctx->setting = NULL;
     }
   }
-#line 1383 "grammar.c"
+#line 1386 "grammar.c"
     break;
 
   case 16: /* list: TOK_LIST_START $@3 value_list_optional TOK_LIST_END  */
@@ -1388,23 +1391,35 @@ yyreduce:
     if(ctx->parent)
       ctx->parent = ctx->parent->parent;
   }
-#line 1392 "grammar.c"
+#line 1395 "grammar.c"
     break;
 
   case 21: /* string: TOK_STRING  */
 #line 195 "grammar.y"
-             { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval)); free((yyvsp[0].sval)); }
-#line 1398 "grammar.c"
+               { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval), 0); free((yyvsp[0].sval)); }
+#line 1401 "grammar.c"
     break;
 
-  case 22: /* string: string TOK_STRING  */
-#line 196 "grammar.y"
-                      { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval)); free((yyvsp[0].sval)); }
-#line 1404 "grammar.c"
+  case 22: /* string: TOK_LITERAL_STRING  */
+#line 197 "grammar.y"
+    { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval), 1); free((yyvsp[0].sval)); }
+#line 1407 "grammar.c"
     break;
 
-  case 23: /* simple_value: TOK_BOOLEAN  */
+  case 23: /* string: string TOK_STRING  */
+#line 199 "grammar.y"
+    { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval), 0); free((yyvsp[0].sval)); }
+#line 1413 "grammar.c"
+    break;
+
+  case 24: /* string: string TOK_LITERAL_STRING  */
 #line 201 "grammar.y"
+    { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval), 1); free((yyvsp[0].sval)); }
+#line 1419 "grammar.c"
+    break;
+
+  case 25: /* simple_value: TOK_BOOLEAN  */
+#line 206 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1424,11 +1439,11 @@ yyreduce:
     else
       config_setting_set_bool(ctx->setting, (int)(yyvsp[0].ival));
   }
-#line 1428 "grammar.c"
+#line 1443 "grammar.c"
     break;
 
-  case 24: /* simple_value: TOK_INTEGER  */
-#line 221 "grammar.y"
+  case 26: /* simple_value: TOK_INTEGER  */
+#line 226 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1450,11 +1465,11 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_DEFAULT);
     }
   }
-#line 1454 "grammar.c"
+#line 1469 "grammar.c"
     break;
 
-  case 25: /* simple_value: TOK_INTEGER64  */
-#line 243 "grammar.y"
+  case 27: /* simple_value: TOK_INTEGER64  */
+#line 248 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1476,11 +1491,11 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_DEFAULT);
     }
   }
-#line 1480 "grammar.c"
+#line 1495 "grammar.c"
     break;
 
-  case 26: /* simple_value: TOK_HEX  */
-#line 265 "grammar.y"
+  case 28: /* simple_value: TOK_HEX  */
+#line 270 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1502,11 +1517,11 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_HEX);
     }
   }
-#line 1506 "grammar.c"
+#line 1521 "grammar.c"
     break;
 
-  case 27: /* simple_value: TOK_HEX64  */
-#line 287 "grammar.y"
+  case 29: /* simple_value: TOK_HEX64  */
+#line 292 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1528,11 +1543,11 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_HEX);
     }
   }
-#line 1532 "grammar.c"
+#line 1547 "grammar.c"
     break;
 
-  case 28: /* simple_value: TOK_BIN  */
-#line 309 "grammar.y"
+  case 30: /* simple_value: TOK_BIN  */
+#line 314 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1554,11 +1569,11 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_BIN);
     }
   }
-#line 1558 "grammar.c"
+#line 1573 "grammar.c"
     break;
 
-  case 29: /* simple_value: TOK_BIN64  */
-#line 331 "grammar.y"
+  case 31: /* simple_value: TOK_BIN64  */
+#line 336 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1580,11 +1595,11 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_BIN);
     }
   }
-#line 1584 "grammar.c"
+#line 1599 "grammar.c"
     break;
 
-  case 30: /* simple_value: TOK_OCT  */
-#line 353 "grammar.y"
+  case 32: /* simple_value: TOK_OCT  */
+#line 358 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1606,11 +1621,11 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_OCT);
     }
   }
-#line 1610 "grammar.c"
+#line 1625 "grammar.c"
     break;
 
-  case 31: /* simple_value: TOK_OCT64  */
-#line 375 "grammar.y"
+  case 33: /* simple_value: TOK_OCT64  */
+#line 380 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1632,11 +1647,11 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_OCT);
     }
   }
-#line 1636 "grammar.c"
+#line 1651 "grammar.c"
     break;
 
-  case 32: /* simple_value: TOK_FLOAT  */
-#line 397 "grammar.y"
+  case 34: /* simple_value: TOK_FLOAT  */
+#line 402 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1654,11 +1669,11 @@ yyreduce:
     else
       config_setting_set_float(ctx->setting, (yyvsp[0].fval));
   }
-#line 1658 "grammar.c"
+#line 1673 "grammar.c"
     break;
 
-  case 33: /* simple_value: TOK_TIME_INTERVAL  */
-#line 415 "grammar.y"
+  case 35: /* simple_value: TOK_TIME_INTERVAL  */
+#line 420 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
@@ -1677,16 +1692,21 @@ yyreduce:
     else
       config_setting_set_time_interval(ctx->setting, (yyvsp[0].tval));
   }
-#line 1681 "grammar.c"
+#line 1696 "grammar.c"
     break;
 
-  case 34: /* simple_value: string  */
-#line 434 "grammar.y"
+  case 36: /* simple_value: string  */
+#line 439 "grammar.y"
   {
     if(IN_ARRAY() || IN_LIST())
     {
-      const char *s = libconfig_parsectx_take_string(ctx);
-      config_setting_t *e = config_setting_set_string_elem(ctx->parent, -1, s);
+      int literal;
+      const char *s;
+      config_setting_t *e;
+      
+      literal = ctx->literal;
+      s = libconfig_parsectx_take_string(ctx);
+      e = config_setting_set_string_elem(ctx->parent, -1, s);
       __delete(s);
 
       if(! e)
@@ -1696,21 +1716,26 @@ yyreduce:
       }
       else
       {
+        config_setting_set_format(e, (literal ? CONFIG_FORMAT_DEFAULT
+				      : CONFIG_FORMAT_LITERAL));
         CAPTURE_PARSE_POS(e);
       }
     }
     else
     {
+      int literal = ctx->literal;
       const char *s = libconfig_parsectx_take_string(ctx);
       config_setting_set_string(ctx->setting, s);
+      config_setting_set_format(ctx->setting, (literal ? CONFIG_FORMAT_LITERAL
+					       : CONFIG_FORMAT_DEFAULT));
       __delete(s);
     }
   }
-#line 1710 "grammar.c"
+#line 1735 "grammar.c"
     break;
 
-  case 45: /* $@4: %empty  */
-#line 484 "grammar.y"
+  case 47: /* $@4: %empty  */
+#line 499 "grammar.y"
   {
     if(IN_LIST())
     {
@@ -1724,20 +1749,20 @@ yyreduce:
       ctx->setting = NULL;
     }
   }
-#line 1728 "grammar.c"
+#line 1753 "grammar.c"
     break;
 
-  case 46: /* group: TOK_GROUP_START $@4 setting_list_optional TOK_GROUP_END  */
-#line 499 "grammar.y"
+  case 48: /* group: TOK_GROUP_START $@4 setting_list_optional TOK_GROUP_END  */
+#line 514 "grammar.y"
   {
     if(ctx->parent)
       ctx->parent = ctx->parent->parent;
   }
-#line 1737 "grammar.c"
+#line 1762 "grammar.c"
     break;
 
 
-#line 1741 "grammar.c"
+#line 1766 "grammar.c"
 
       default: break;
     }
@@ -1930,5 +1955,5 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 505 "grammar.y"
+#line 520 "grammar.y"
 

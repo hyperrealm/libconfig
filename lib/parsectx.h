@@ -34,6 +34,7 @@ struct parse_context
   config_setting_t *setting;
   char *name;
   strbuf_t string;
+  int literal;
 };
 
 #define libconfig_parsectx_init(C) \
@@ -41,9 +42,11 @@ struct parse_context
 #define libconfig_parsectx_cleanup(C) \
   __delete(libconfig_strbuf_release(&((C)->string)))
 
-#define libconfig_parsectx_append_string(C, S) \
-  libconfig_strbuf_append_string(&((C)->string), (S))
-#define libconfig_parsectx_take_string(C) \
-  libconfig_strbuf_release(&((C)->string))
+extern void libconfig_parsectx_append_string(struct parse_context *ctx,
+					     const char *str,
+					     int literal);
+
+#define libconfig_parsectx_take_string(C)	\
+  libconfig_strbuf_release(&((C)->string));
 
 #endif /* __libconfig_parsectx_h */

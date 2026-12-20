@@ -736,6 +736,10 @@ Setting::Setting(config_setting_t *setting)
       _format = FormatOct;
       break;
 
+    case CONFIG_FORMAT_LITERAL:
+      _format = FormatLiteral;
+      break;
+
     case CONFIG_FORMAT_DEFAULT:
     default:
       _format = FormatDefault;
@@ -773,6 +777,10 @@ Setting::Format Setting::getFormat() const
       _format = FormatOct;
       break;
 
+    case CONFIG_FORMAT_LITERAL:
+      _format = FormatLiteral;
+      break;
+
     case CONFIG_FORMAT_DEFAULT:
     default:
       _format = FormatDefault;
@@ -797,6 +805,14 @@ void Setting::setFormat(Format format)
     else
       _format = FormatDefault;
   }
+  else if(_type == TypeString)
+  {
+    if(format == FormatLiteral)
+      _format = FormatLiteral;
+    else
+      _format = FormatDefault;
+  }
+  
   else
     _format = FormatDefault;
 

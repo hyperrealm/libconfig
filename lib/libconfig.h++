@@ -199,7 +199,8 @@ class LIBCONFIGXX_API Setting
     FormatDefault = 0,
     FormatHex = 1,
     FormatBin = 2,
-    FormatOct = 3
+    FormatOct = 3,
+    FormatLiteral = 4
   };
 
   typedef SettingIterator iterator;

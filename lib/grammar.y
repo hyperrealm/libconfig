@@ -90,7 +90,7 @@ extern int libconfig_yylex(YYSTYPE *, void *);
 %token <ival> TOK_BOOLEAN TOK_INTEGER TOK_HEX TOK_BIN TOK_OCT
 %token <llval> TOK_INTEGER64 TOK_HEX64 TOK_BIN64 TOK_OCT64
 %token <fval> TOK_FLOAT
-%token <sval> TOK_STRING TOK_NAME
+%token <sval> TOK_STRING TOK_LITERAL_STRING TOK_NAME
 %token <tval> TOK_TIME_INTERVAL
 %token TOK_EQUALS TOK_NEWLINE TOK_ARRAY_START TOK_ARRAY_END TOK_LIST_START TOK_LIST_END TOK_COMMA TOK_GROUP_START TOK_GROUP_END TOK_SEMICOLON TOK_GARBAGE TOK_ERROR
 
@@ -192,8 +192,13 @@ value:
   ;
 
 string:
-  TOK_STRING { libconfig_parsectx_append_string(ctx, $1); free($1); }
-  | string TOK_STRING { libconfig_parsectx_append_string(ctx, $2); free($2); }
+    TOK_STRING { libconfig_parsectx_append_string(ctx, $1, 0); free($1); }
+  | TOK_LITERAL_STRING
+    { libconfig_parsectx_append_string(ctx, $1, 1); free($1); }
+  | string TOK_STRING
+    { libconfig_parsectx_append_string(ctx, $2, 0); free($2); }
+  | string TOK_LITERAL_STRING
+    { libconfig_parsectx_append_string(ctx, $2, 1); free($2); }
   ;
 
 simple_value:
@@ -434,8 +439,13 @@ simple_value:
   {
     if(IN_ARRAY() || IN_LIST())
     {
-      const char *s = libconfig_parsectx_take_string(ctx);
-      config_setting_t *e = config_setting_set_string_elem(ctx->parent, -1, s);
+      int literal;
+      const char *s;
+      config_setting_t *e;
+      
+      literal = ctx->literal;
+      s = libconfig_parsectx_take_string(ctx);
+      e = config_setting_set_string_elem(ctx->parent, -1, s);
       __delete(s);
 
       if(! e)
@@ -445,13 +455,18 @@ simple_value:
       }
       else
       {
+        config_setting_set_format(e, (literal ? CONFIG_FORMAT_DEFAULT
+				      : CONFIG_FORMAT_LITERAL));
         CAPTURE_PARSE_POS(e);
       }
     }
     else
     {
+      int literal = ctx->literal;
       const char *s = libconfig_parsectx_take_string(ctx);
       config_setting_set_string(ctx->setting, s);
+      config_setting_set_format(ctx->setting, (literal ? CONFIG_FORMAT_LITERAL
+					       : CONFIG_FORMAT_DEFAULT));
       __delete(s);
     }
   }

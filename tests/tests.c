@@ -1259,7 +1259,7 @@ TT_TEST(WriteLargeFloat)
     if(ok)
     {
       setting = config_lookup(&restored, "v");
-      TT_EXPECT_TRUE(config_setting_get_float(setting) == values[i]);
+      TT_EXPECT_DOUBLE_EQ(config_setting_get_float(setting), values[i]);
     }
 
     fclose(stream);

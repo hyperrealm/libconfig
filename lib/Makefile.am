@@ -27,8 +27,9 @@ AM_LFLAGS = --header-file=scanner.h --prefix=$(PARSER_PREFIX)
 ## Bison
 AM_YFLAGS = -d -p $(PARSER_PREFIX)
 
-libsrc = grammar.y libconfig.c parsectx.h scanctx.c scanctx.h scanner.l \
-    strbuf.c strbuf.h strvec.c strvec.h util.c util.h wincompat.c wincompat.h
+libsrc = grammar.y libconfig.c parsectx.c parsectx.h scanctx.c scanctx.h \
+    scanner.l strbuf.c strbuf.h strvec.c strvec.h util.c util.h \
+    wincompat.c wincompat.h
 libinc = libconfig.h
 
 libsrc_cpp =  $(libsrc) libconfigcpp.c++

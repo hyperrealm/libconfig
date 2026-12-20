@@ -170,6 +170,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\parsectx.c"
+				>
+			</File>
+			<File
 				RelativePath=".\scanner.c"
 				>
 			</File>

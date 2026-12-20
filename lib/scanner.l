@@ -68,7 +68,7 @@ timeinterval      ([0-9]+(d|h|m|s|ms|us|ns))+
 float             ([-+]?([0-9]*)?\.[0-9]*([eE][-+]?[0-9]+)?)|([-+]?([0-9]+)(\.[0-9]*)?[eE][-+]?[0-9]+)
 include_open ^[ \t]*@include[ \t]+\"
 
-%x SINGLE_LINE_COMMENT MULTI_LINE_COMMENT STRING INCLUDE
+%x SINGLE_LINE_COMMENT MULTI_LINE_COMMENT STRING LITERAL_STRING INCLUDE
 
 %%
 
@@ -115,6 +115,25 @@ include_open ^[ \t]*@include[ \t]+\"
                     yylval->sval = libconfig_scanctx_take_string(yyextra);
                     BEGIN INITIAL;
                     return(TOK_STRING);
+                  }
+
+\'                { BEGIN LITERAL_STRING; }
+<LITERAL_STRING>\n|\r {
+                    free(libconfig_scanctx_take_string(yyextra));
+		    return(TOK_ERROR);
+                  }
+<LITERAL_STRING><<EOF>>
+                  {
+                    free(libconfig_scanctx_take_string(yyextra));
+		    return(TOK_ERROR);
+                  }
+<LITERAL_STRING>[^'\r\n]+ {
+                   libconfig_scanctx_append_string(yyextra, yytext);
+                   }
+<LITERAL_STRING>\' {
+                   yylval->sval = libconfig_scanctx_take_string(yyextra);
+		   BEGIN INITIAL;
+		   return(TOK_LITERAL_STRING);
                   }
 
 {include_open}    { BEGIN INCLUDE; }

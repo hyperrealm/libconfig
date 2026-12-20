@@ -61,6 +61,7 @@ extern "C" {
 #define CONFIG_FORMAT_HEX      1
 #define CONFIG_FORMAT_BIN      2
 #define CONFIG_FORMAT_OCT      3
+#define CONFIG_FORMAT_LITERAL  4
 
 #define CONFIG_OPTION_AUTOCONVERT                     0x01
 #define CONFIG_OPTION_SEMICOLON_SEPARATORS            0x02
@@ -368,10 +369,6 @@ extern LIBCONFIG_API int config_lookup_string(const config_t *config,
 #define /* config_setting_t * */ config_root_setting( \
   /* const config_t * */ C)                           \
   ((C)->root)
-
-#define  /* void */ config_set_default_format(/* config_t * */ C,       \
-                                              /* unsigned short */ F)   \
-  (C)->default_format = (F)
 
 #define /* unsigned short */ config_get_default_format(/* config_t * */ C) \
   ((C)->default_format)

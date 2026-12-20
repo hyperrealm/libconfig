@@ -113,7 +113,10 @@ static void __config_write_value(const config_t *config,
                                  int format, int depth, FILE *stream,
                                  const struct libconfig_locale *locale)
 {
-  char value_buf[128];
+   /* Long enough for a 64-bit binary value + NULL terminator, and for a
+     float: %f never switches to an exponent, so it must hold every integer
+     digit of DBL_MAX; only fractional digits may be truncated. */
+  char value_buf[DBL_MAX_10_EXP + 64];
 
   switch(type)
   {
@@ -200,48 +203,58 @@ static void __config_write_value(const config_t *config,
     /* string */
     case CONFIG_TYPE_STRING:
     {
-      char *p;
-
-      fputc('\"', stream);
-
-      if(value->sval)
+      if((format == CONFIG_FORMAT_LITERAL) && !strchr(value->sval, '\''))
       {
-        for(p = value->sval; *p; p++)
-        {
-          int c = (int)*p & 0xFF;
-          switch(c)
-          {
-            case '\"':
-            case '\\':
-              fputc('\\', stream);
-              fputc(c, stream);
-              break;
-
-            case '\n':
-              fputs("\\n", stream);
-              break;
-
-            case '\r':
-              fputs("\\r", stream);
-              break;
-
-            case '\f':
-              fputs("\\f", stream);
-              break;
-
-            case '\t':
-              fputs("\\t", stream);
-              break;
-
-            default:
-              if(c >= ' ')
-                fputc(c, stream);
-              else
-                fprintf(stream, "\\x%02X", c);
-          }
-        }
+	fputc('\'', stream);
+	fputs(value->sval, stream);
+	fputc('\'', stream);
       }
-      fputc('\"', stream);
+      else
+      {
+	char *p;
+
+	fputc('\"', stream);
+
+	if(value->sval)
+	{
+	  for(p = value->sval; *p; p++)
+	  {
+	    int c = (int)*p & 0xFF;
+	    switch(c)
+	    {
+              case '\"':
+              case '\\':
+		fputc('\\', stream);
+		fputc(c, stream);
+		break;
+
+	      case '\n':
+		fputs("\\n", stream);
+		break;
+
+	      case '\r':
+		fputs("\\r", stream);
+		break;
+
+	      case '\f':
+		fputs("\\f", stream);
+		break;
+
+	      case '\t':
+		fputs("\\t", stream);
+		break;
+
+	      default:
+		if(c >= ' ')
+		  fputc(c, stream);
+		else
+		  fprintf(stream, "\\x%02X", c);
+	    }
+	  }
+	}
+	fputc('\"', stream);
+      }
+
       break;
     }
 
@@ -819,6 +832,14 @@ void config_clear(config_t *config)
   config->root = __new(config_setting_t);
   config->root->type = CONFIG_TYPE_GROUP;
   config->root->config = config;
+}
+
+/* ------------------------------------------------------------------------- */
+
+void config_set_default_format(config_t *config, unsigned short format)
+{
+  if(format <= CONFIG_FORMAT_OCT)
+    config->default_format = format;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1478,12 +1499,15 @@ int config_setting_set_format(config_setting_t *setting, unsigned short format)
 {
   config_assert(setting != NULL);
 
-  if(((setting->type != CONFIG_TYPE_INT)
-      && (setting->type != CONFIG_TYPE_INT64))
-     || ((format != CONFIG_FORMAT_DEFAULT)
-         && (format != CONFIG_FORMAT_HEX)
-         && (format != CONFIG_FORMAT_BIN)
-         && (format != CONFIG_FORMAT_OCT)))
+  if(!((format == CONFIG_FORMAT_DEFAULT)
+       || (((setting->type == CONFIG_TYPE_INT)
+	    || (setting->type == CONFIG_TYPE_INT64))
+	   && ((format == CONFIG_FORMAT_DEFAULT)
+	       || (format == CONFIG_FORMAT_BIN)
+	       || (format == CONFIG_FORMAT_OCT)
+	       || (format == CONFIG_FORMAT_HEX)))
+       || ((setting->type == CONFIG_TYPE_STRING)
+	   && (format == CONFIG_FORMAT_LITERAL))))
     return(CONFIG_FALSE);
 
   setting->format = format;

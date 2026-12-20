@@ -65,20 +65,21 @@ extern int libconfig_yydebug;
     TOK_OCT64 = 266,               /* TOK_OCT64  */
     TOK_FLOAT = 267,               /* TOK_FLOAT  */
     TOK_STRING = 268,              /* TOK_STRING  */
-    TOK_NAME = 269,                /* TOK_NAME  */
-    TOK_TIME_INTERVAL = 270,       /* TOK_TIME_INTERVAL  */
-    TOK_EQUALS = 271,              /* TOK_EQUALS  */
-    TOK_NEWLINE = 272,             /* TOK_NEWLINE  */
-    TOK_ARRAY_START = 273,         /* TOK_ARRAY_START  */
-    TOK_ARRAY_END = 274,           /* TOK_ARRAY_END  */
-    TOK_LIST_START = 275,          /* TOK_LIST_START  */
-    TOK_LIST_END = 276,            /* TOK_LIST_END  */
-    TOK_COMMA = 277,               /* TOK_COMMA  */
-    TOK_GROUP_START = 278,         /* TOK_GROUP_START  */
-    TOK_GROUP_END = 279,           /* TOK_GROUP_END  */
-    TOK_SEMICOLON = 280,           /* TOK_SEMICOLON  */
-    TOK_GARBAGE = 281,             /* TOK_GARBAGE  */
-    TOK_ERROR = 282                /* TOK_ERROR  */
+    TOK_LITERAL_STRING = 269,      /* TOK_LITERAL_STRING  */
+    TOK_NAME = 270,                /* TOK_NAME  */
+    TOK_TIME_INTERVAL = 271,       /* TOK_TIME_INTERVAL  */
+    TOK_EQUALS = 272,              /* TOK_EQUALS  */
+    TOK_NEWLINE = 273,             /* TOK_NEWLINE  */
+    TOK_ARRAY_START = 274,         /* TOK_ARRAY_START  */
+    TOK_ARRAY_END = 275,           /* TOK_ARRAY_END  */
+    TOK_LIST_START = 276,          /* TOK_LIST_START  */
+    TOK_LIST_END = 277,            /* TOK_LIST_END  */
+    TOK_COMMA = 278,               /* TOK_COMMA  */
+    TOK_GROUP_START = 279,         /* TOK_GROUP_START  */
+    TOK_GROUP_END = 280,           /* TOK_GROUP_END  */
+    TOK_SEMICOLON = 281,           /* TOK_SEMICOLON  */
+    TOK_GARBAGE = 282,             /* TOK_GARBAGE  */
+    TOK_ERROR = 283                /* TOK_ERROR  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -98,20 +99,21 @@ extern int libconfig_yydebug;
 #define TOK_OCT64 266
 #define TOK_FLOAT 267
 #define TOK_STRING 268
-#define TOK_NAME 269
-#define TOK_TIME_INTERVAL 270
-#define TOK_EQUALS 271
-#define TOK_NEWLINE 272
-#define TOK_ARRAY_START 273
-#define TOK_ARRAY_END 274
-#define TOK_LIST_START 275
-#define TOK_LIST_END 276
-#define TOK_COMMA 277
-#define TOK_GROUP_START 278
-#define TOK_GROUP_END 279
-#define TOK_SEMICOLON 280
-#define TOK_GARBAGE 281
-#define TOK_ERROR 282
+#define TOK_LITERAL_STRING 269
+#define TOK_NAME 270
+#define TOK_TIME_INTERVAL 271
+#define TOK_EQUALS 272
+#define TOK_NEWLINE 273
+#define TOK_ARRAY_START 274
+#define TOK_ARRAY_END 275
+#define TOK_LIST_START 276
+#define TOK_LIST_END 277
+#define TOK_COMMA 278
+#define TOK_GROUP_START 279
+#define TOK_GROUP_END 280
+#define TOK_SEMICOLON 281
+#define TOK_GARBAGE 282
+#define TOK_ERROR 283
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
@@ -125,7 +127,7 @@ union YYSTYPE
   char *sval;
   config_time_interval_t tval;
 
-#line 129 "grammar.h"
+#line 131 "grammar.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

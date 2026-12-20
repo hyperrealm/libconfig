@@ -434,16 +434,17 @@ For example, in our hypothetical configuration file, the path to the
 @code{application.books.[1].title}.
 
 The datatype of a value is determined from the format of the value
-itself. If the value is enclosed in double quotes, it is treated as a
-string. If it looks like an integer or floating point number, it is
-treated as such. If it is one of the values @code{TRUE}, @code{true},
-@code{FALSE}, or @code{false} (or any other mixed-case version of
-those tokens, e.g., @code{True} or @code{FaLsE}), it is treated as a
-boolean. If it consists of a comma-separated list of values enclosed
-in square brackets, it is treated as an array. And if it consists of a
-comma-separated list of values enclosed in parentheses, it is treated
-as a list. Any value which does not meet any of these criteria is
-considered invalid and results in a parse error.
+itself. If the value is enclosed in double quotes or single quotes, it
+is treated as a string. If it looks like an integer or floating point
+number, it is treated as such. If it is one of the values @code{TRUE},
+@code{true}, @code{FALSE}, or @code{false} (or any other mixed-case
+version of those tokens, e.g., @code{True} or @code{FaLsE}), it is
+treated as a boolean. If it consists of a comma-separated list of
+values enclosed in square brackets, it is treated as an array. And if
+it consists of a comma-separated list of values enclosed in
+parentheses, it is treated as a list. Any value which does not meet
+any of these criteria is considered invalid and results in a parse
+error.
 
 All names are case-sensitive. They may consist only of alphanumeric
 characters, dashes (@samp{-}), underscores (@samp{_}), and asterisks
@@ -597,7 +598,7 @@ of one or more digits.
 Boolean values may have one of the following values: @samp{true},
 @samp{false}, or any mixed-case variation thereof.
 
-@node Time Interval Values, Boolean Values, String Values, Configuration Files
+@node Time Interval Values, String Values, Boolean Values, Configuration Files
 @comment  node-name,  next,  previous,  up
 @section Time Interval Values
 
@@ -639,12 +640,17 @@ floating point values.
 @section String Values
 
 @cindex string
+@cindex literal string
 @cindex escape sequence
-String values consist of arbitrary text delimited by double
-quotes. Literal double quotes can be escaped by preceding them with a
-backslash: @samp{\"}. The escape sequences @samp{\\}, @samp{\f},
-@samp{\n}, @samp{\r}, @samp{\a}, @samp{\b}, @samp{\v} and @samp{\t}
-are also recognized, and have the usual meaning.
+String values consist of arbitrary text delimited by either double
+quotes (@samp{"}) or single quotes (@samp{'}).
+
+@subsubheading Double-Quoted Strings
+
+In double-quoted strings, literal double quotes can be escaped by
+preceding them with a backslash: @samp{\"}. The escape sequences
+@samp{\\}, @samp{\f}, @samp{\n}, @samp{\r}, @samp{\a}, @samp{\b},
+@samp{\v} and @samp{\t} are also recognized, and have the usual meaning.
 
 In addition, the @samp{\x} escape sequence is supported; this sequence
 must be followed by @i{exactly two} hexadecimal digits, which represent an
@@ -653,9 +659,27 @@ with ASCII code 0xFF.
 
 No other escape sequences are currently supported.
 
-Adjacent strings are automatically concatenated, as in C/C++ source
-code. This is useful for formatting very long strings as sequences of
-shorter strings. For example, the following constructs are equivalent:
+@subsubheading Literal (Single-Quoted) Strings
+@b{Since @i{v1.9}}
+
+String values enclosed in single quotes (@samp{'}) are @dfn{literal
+strings}. No escaping is performed inside literal strings; all
+characters between the opening and closing single quotes—including
+backslashes (@samp{\}) and double quotes (@samp{"})—are treated
+literally. Consequently, a literal string cannot contain any single quote
+characters.
+
+For example, the literal string @code{'C:\Users\name\file.txt'} is
+equivalent to the double-quoted string
+@code{"C:\\Users\\name\\file.txt"}.
+
+@subsubheading String Concatenation
+
+Adjacent strings (whether double-quoted, single-quoted, or a mix of
+both) are automatically concatenated, as in C/C++ source code. This is
+useful for formatting very long strings as sequences of shorter strings,
+or for combining literal segments with escaped characters. For example,
+the following constructs are equivalent:
 
 @itemize @bullet
 @item
@@ -663,13 +687,21 @@ shorter strings. For example, the following constructs are equivalent:
 
 @item
 @code{"The quick brown fox"} @*
-@code{" jumped over the lazy dog."}
+@code{' jumped over the lazy dog.'}
 
 @item
 @code{"The quick" /* comment */ " brown fox " // another comment} @*
 @code{"jumped over the lazy dog."}
 
 @end itemize
+
+When a configuration is parsed, a string setting's format reflects how it
+was quoted: if all segments of the string are single-quoted, its format
+is set to @code{CONFIG_FORMAT_LITERAL} (@code{Setting::FormatLiteral} in
+C++); if any double-quoted (non-literal) segment is concatenated with a
+literal segment, the entire string value becomes non-literal and its
+format is set to @code{CONFIG_FORMAT_DEFAULT}
+(@code{Setting::FormatDefault}).
 
 @node Comments, Include Directives, String Values, Configuration Files
 @comment  node-name,  next,  previous,  up
@@ -1128,7 +1160,7 @@ option. They are obsoleted by the @code{config_set_option()} and
 @deftypefunx void config_set_default_format (@w{config_t * @var{config}}, @w{unsigned short @var{format}})
 
 These functions, which are implemented as macros, get and set the
-default external format for settings in the configuration
+default external format for integer settings in the configuration
 @var{config}. If a non-default format has not been set for a setting
 with @code{config_setting_set_format()}, this configuration-wide
 default format will be used instead when that setting is written to a
@@ -1327,13 +1359,26 @@ These functions get and set the external format for the setting @var{setting}.
 
 The @var{format} must be one of the constants
 @code{CONFIG_FORMAT_DEFAULT}, @code{CONFIG_FORMAT_BIN} (since version
-1.8), @code{CONFIG_FORMAT_OCT} (since version 1.8.1), or
-@code{CONFIG_FORMAT_HEX}. All settings support the
-@code{CONFIG_FORMAT_DEFAULT} format. The remaining formats specify
-base-2, base-8, and base-16 representations, respectively, for integer
-values, and hence only apply to settings of type
-@code{CONFIG_TYPE_INT} and @code{CONFIG_TYPE_INT64}. If @var{format}
-is invalid for the given setting, it is ignored.
+1.8), @code{CONFIG_FORMAT_OCT} (since version 1.8.1),
+@code{CONFIG_FORMAT_HEX}, or @code{CONFIG_FORMAT_LITEREAL} (since version 1.9).
+
+All settings support the @code{CONFIG_FORMAT_DEFAULT} format.
+
+@itemize @bullet
+@item @code{CONFIG_FORMAT_BIN}, @code{CONFIG_FORMAT_OCT}, and
+@code{CONFIG_FORMAT_HEX} specify base-2, base-8, and base-16
+representations, respectively, for integer values, and hence only apply
+to settings of type @code{CONFIG_TYPE_INT} and @code{CONFIG_TYPE_INT64}.
+
+@item @code{CONFIG_FORMAT_LITERAL} specifies that a string value should
+be written as a single-quoted literal string (without escape sequences),
+and hence only applies to settings of type @code{CONFIG_TYPE_STRING}. If
+the string contains any single quote characters (@samp{'}), which cannot be
+represented in a literal string, it falls back to standard double-quoted
+escaped formatting when written.
+@end itemize
+
+If @var{format} is invalid for the given setting, it is ignored.
 
 If a non-default format has not been set for the setting, @code{config_setting_get_format()} returns the default format for the configuration, as set by @code{config_set_default_format()}.
 
@@ -1882,11 +1927,11 @@ methods described above.
 @deftypemethod Config Setting::Format getDefaultFormat () const
 @deftypemethodx Config void setDefaultFormat (@w{Setting::Format @var{format}})
 
-These methods get and set the default external format for settings in
-the configuration. If a non-default format has not been set for a
-setting with @code{Setting::setFormat()}, this configuration-wide
-default format will be used instead when that setting is written to a
-file or stream.
+These methods get and set the default external format for integer
+settings in the configuration. If a non-default format has not been
+set for a setting with @code{Setting::setFormat()}, this
+configuration-wide default format will be used instead when that
+setting is written to a file or stream.
 
 @end deftypemethod
 
@@ -2392,12 +2437,19 @@ These methods get and set the external format for the setting.
 @tindex Setting::Format
 The @var{Setting::Format} enumeration consists of the following
 constants: @code{FormatDefault}, @code{FormatBin} (since version 1.8),
-@code{FormatOct} (since version 1.8.1), and @code{FormatHex}. All
-settings support the @code{FormatDefault} format. The remaining
-formats specify base-2, base-8, and base-16 representations,
-respectively, for integer values; hence these only apply to settings
-of type @code{TypeInt} and @code{TypeInt64}. If @var{format} is
-invalid for the given setting, it is ignored.
+@code{FormatOct} (since version 1.8.1), @code{FormatHex}, and
+@code{FormatLiteral} (since version 1.9).
+
+All settings support the @code{FormatDefault} format.
+
+@code{FormatBin}, @code{FormatOct}, and @code{FormatHex} specify base-2,
+base-8, and base-16 representations, respectively, for integer values,
+and hence only apply to settings of type @code{TypeInt} and
+@code{TypeInt64}. @code{FormatLiteral} specifies that a string value
+should be written as a single-quoted literal string, and hence only
+applies to settings of type @code{TypeString} (falling back to standard
+double-quoted formatting if the string contains a single quote). If
+@var{format} is invalid for the given setting, it is ignored.
 
 @end deftypemethod
 
