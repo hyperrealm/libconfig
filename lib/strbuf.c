@@ -73,3 +73,11 @@ void libconfig_strbuf_append_char(strbuf_t *buf, char c)
 }
 
 /* ------------------------------------------------------------------------- */
+
+void libconfig_strbuf_destroy(strbuf_t *buf)
+{
+  __delete(buf->string);
+  __zero(buf);
+}
+
+/* ------------------------------------------------------------------------- */

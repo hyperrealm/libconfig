@@ -39,4 +39,6 @@ void libconfig_strbuf_append_char(strbuf_t *buf, char c);
 
 char *libconfig_strbuf_release(strbuf_t *buf);
 
+void libconfig_strbuf_destroy(strbuf_t *buf);
+
 #endif /* __libconfig_strbuf_h */

@@ -109,4 +109,7 @@ extern char *libconfig_scanctx_take_string(struct scan_context *ctx);
 
 extern const char *libconfig_scanctx_current_filename(struct scan_context *ctx);
 
+#define libconfig_scanctx_discard_string(C) \
+  libconfig_strbuf_destroy(&((C)->string))
+
 #endif /* __libconfig_scanctx_h */

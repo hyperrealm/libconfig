@@ -1439,7 +1439,7 @@ case 23:
 YY_RULE_SETUP
 #line 121 "scanner.l"
 {
-                    free(libconfig_scanctx_take_string(yyextra));
+                    libconfig_scanctx_discard_string(yyextra);
 		    BEGIN INITIAL;
 		    return(TOK_ERROR);
                   }
@@ -1447,7 +1447,7 @@ YY_RULE_SETUP
 case YY_STATE_EOF(LITERAL_STRING):
 #line 126 "scanner.l"
 {
-                    free(libconfig_scanctx_take_string(yyextra));
+                    libconfig_scanctx_discard_string(yyextra);
 		    BEGIN INITIAL;
 		    return(TOK_ERROR);
                   }

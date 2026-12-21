@@ -1722,7 +1722,7 @@ TT_TEST(StringTypes)
     config_t cfg;
     config_setting_t *setting;
     const char *str;
-    
+
     config_init(&cfg);
 
     TT_ASSERT_TRUE(config_read_string(&cfg, cases[i].input));
@@ -1737,7 +1737,6 @@ TT_TEST(StringTypes)
 
     config_destroy(&cfg);
   }
-  
 }
 
 TT_TEST(UnterminatedStrings)

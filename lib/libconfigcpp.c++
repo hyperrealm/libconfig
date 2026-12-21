@@ -1054,7 +1054,8 @@ Setting & Setting::operator=(const TimeInterval &value)
   assertType(TypeTimeInterval);
 
   config_time_interval_t cvalue = { value.seconds, value.nanoseconds };
-  config_setting_set_time_interval(_setting, cvalue);
+  if(!config_setting_set_time_interval(_setting, cvalue))
+      throw SettingRangeException(*this);
 
   return(*this);
 }
