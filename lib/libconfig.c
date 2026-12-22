@@ -203,10 +203,8 @@ static void __config_write_value(const config_t *config,
     /* string */
     case CONFIG_TYPE_STRING:
     {
-      /* A literal string has no escapes and cannot span a line, so a
-       * value with a quote or a line break has to use the quoted form. */
-      if((format == CONFIG_FORMAT_LITERAL) && value->sval
-	 && !strpbrk(value->sval, "'\r\n"))
+      if((format == CONFIG_FORMAT_LITERAL)
+	 && libconfig_is_literal_representable(value->sval))
       {
 	fputc('\'', stream);
 	fputs(value->sval, stream);

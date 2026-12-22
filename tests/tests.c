@@ -1795,12 +1795,12 @@ TT_TEST(LiteralStringRoundTrip)
   config_init(&cfg);
   config_init(&restored);
 
-  /* A literal string cannot span a line, so a value with a line break has
-   * to be written in a form that reads back unchanged. */
+  /* A literal string has no escapes, so a value with control characters
+   * has to be written in a form that reads back unchanged. */
   setting = config_setting_add(config_root_setting(&cfg), "s",
                                CONFIG_TYPE_STRING);
   TT_ASSERT_PTR_NOTNULL(setting);
-  TT_ASSERT_TRUE(config_setting_set_string(setting, "a\nb"));
+  TT_ASSERT_TRUE(config_setting_set_string(setting, "a\nb\tc\ad"));
   TT_ASSERT_TRUE(config_setting_set_format(setting, CONFIG_FORMAT_LITERAL));
 
   stream = tmpfile();
@@ -1812,7 +1812,7 @@ TT_TEST(LiteralStringRoundTrip)
     TT_ASSERT_TRUE(config_read(&restored, stream));
     setting = config_lookup(&restored, "s");
     TT_ASSERT_PTR_NOTNULL(setting);
-    TT_EXPECT_STR_EQ(config_setting_get_string(setting), "a\nb");
+    TT_EXPECT_STR_EQ(config_setting_get_string(setting), "a\nb\tc\ad");
     fclose(stream);
   }
 
