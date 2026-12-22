@@ -203,7 +203,8 @@ static void __config_write_value(const config_t *config,
     /* string */
     case CONFIG_TYPE_STRING:
     {
-      if((format == CONFIG_FORMAT_LITERAL) && !strchr(value->sval, '\''))
+      if((format == CONFIG_FORMAT_LITERAL)
+	 && libconfig_is_literal_representable(value->sval))
       {
 	fputc('\'', stream);
 	fputs(value->sval, stream);

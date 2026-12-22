@@ -1754,6 +1754,72 @@ TT_TEST(UnterminatedStrings)
   }
 }
 
+TT_TEST(UnsetLiteralString)
+{
+  config_t cfg;
+  config_setting_t *list, *setting;
+  FILE *stream;
+  char text[64];
+
+  config_init(&cfg);
+
+  list = config_setting_add(config_root_setting(&cfg), "l", CONFIG_TYPE_LIST);
+  TT_ASSERT_PTR_NOTNULL(list);
+
+  /* A string that has no value yet, marked to be written as a literal. */
+  setting = config_setting_add(list, NULL, CONFIG_TYPE_STRING);
+  TT_ASSERT_PTR_NOTNULL(setting);
+  TT_ASSERT_TRUE(config_setting_set_format(setting, CONFIG_FORMAT_LITERAL));
+
+  stream = tmpfile();
+  TT_ASSERT_PTR_NOTNULL(stream);
+  if(stream)
+  {
+    config_write(&cfg, stream);
+    rewind(stream);
+    TT_ASSERT_PTR_NOTNULL(fgets(text, sizeof(text), stream));
+    /* An unset value has to fall back to the quoted form. */
+    TT_ASSERT_STR_EQ(text, "l = ( \"\" );\n");
+    fclose(stream);
+  }
+
+  config_destroy(&cfg);
+}
+
+TT_TEST(LiteralStringRoundTrip)
+{
+  config_t cfg, restored;
+  config_setting_t *setting;
+  FILE *stream;
+
+  config_init(&cfg);
+  config_init(&restored);
+
+  /* A literal string has no escapes, so a value with control characters
+   * has to be written in a form that reads back unchanged. */
+  setting = config_setting_add(config_root_setting(&cfg), "s",
+                               CONFIG_TYPE_STRING);
+  TT_ASSERT_PTR_NOTNULL(setting);
+  TT_ASSERT_TRUE(config_setting_set_string(setting, "a\nb\tc\ad"));
+  TT_ASSERT_TRUE(config_setting_set_format(setting, CONFIG_FORMAT_LITERAL));
+
+  stream = tmpfile();
+  TT_ASSERT_PTR_NOTNULL(stream);
+  if(stream)
+  {
+    config_write(&cfg, stream);
+    rewind(stream);
+    TT_ASSERT_TRUE(config_read(&restored, stream));
+    setting = config_lookup(&restored, "s");
+    TT_ASSERT_PTR_NOTNULL(setting);
+    TT_EXPECT_STR_EQ(config_setting_get_string(setting), "a\nb\tc\ad");
+    fclose(stream);
+  }
+
+  config_destroy(&restored);
+  config_destroy(&cfg);
+}
+
 /* ------------------------------------------------------------------------- */
 
 int main(int argc, char **argv)
@@ -1797,6 +1863,8 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, SubstituteByteInInput);
   TT_SUITE_TEST(LibConfigTests, StringTypes);
   TT_SUITE_TEST(LibConfigTests, UnterminatedStrings);
+  TT_SUITE_TEST(LibConfigTests, UnsetLiteralString);
+  TT_SUITE_TEST(LibConfigTests, LiteralStringRoundTrip);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);

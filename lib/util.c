@@ -185,6 +185,22 @@ char *libconfig_strdup(const char *str)
 
 /* ------------------------------------------------------------------------- */
 
+int libconfig_is_literal_representable(const char *str)
+{
+  if(!str)
+    return(0);
+
+  for(const char *p = str; *p; ++p)
+  {
+    if(iscntrl((unsigned char)*p) || (*p == '\''))
+      return(0);
+  }
+
+  return(1);
+}
+
+/* ------------------------------------------------------------------------- */
+
 void *libconfig_reallocarray(void *ptr, size_t nmemb, size_t size)
 {
   if(size && (nmemb > (SIZE_MAX / size)))

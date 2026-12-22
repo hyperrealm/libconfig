@@ -35,6 +35,10 @@ extern void *libconfig_calloc(size_t nmemb, size_t size);
 extern void *libconfig_realloc(void *ptr, size_t size);
 extern char *libconfig_strdup(const char *str);
 
+/* A literal string has no escapes, so only a value with no quote and no
+   control characters can be written in literal form. */
+extern int libconfig_is_literal_representable(const char *str);
+
 /* Overflow-checked size arithmetic for allocations. If the result cannot be
    represented in a size_t, the fatal error handler is called, as for an
    allocation failure. */
