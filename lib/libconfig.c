@@ -446,7 +446,6 @@ static unsigned int __config_list_hash_size_for(unsigned int length)
     hash_size *= 2;
   return(hash_size);
 }
-
 static void __config_list_hash_add(config_list_t *list, config_setting_t *setting)
 {
   if(!setting->name)
@@ -504,6 +503,7 @@ static void __config_list_add(config_list_t *list, config_setting_t *setting)
       list->elements, capacity, sizeof(config_setting_t *));
     list->capacity = capacity;
   }
+
   list->elements[list->length] = setting;
   list->length++;
   __config_list_hash_add(list, setting);
