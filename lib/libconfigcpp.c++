@@ -147,6 +147,10 @@ static int __toTypeCode(Setting::Type type)
       typecode = CONFIG_TYPE_STRING;
       break;
 
+    case Setting::TypeTimeInterval:
+      typecode = CONFIG_TYPE_TIME_INTERVAL;
+      break;
+
     case Setting::TypeBoolean:
       typecode = CONFIG_TYPE_BOOL;
       break;
