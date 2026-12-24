@@ -1534,6 +1534,12 @@ TT_TEST(NonAsciiSettingName)
                                         CONFIG_TYPE_INT));
   TT_EXPECT_PTR_NOTNULL(config_setting_add(root, "cafe", CONFIG_TYPE_INT));
 
+  /* A group member must have a name; NULL is only valid for array and
+     list elements. An unnamed group member would be written out as a
+     bare value, which cannot be parsed back. */
+  TT_EXPECT_PTR_NULL(config_setting_add(root, NULL, CONFIG_TYPE_INT));
+  TT_EXPECT_INT_EQ(config_setting_length(root), 1);
+
   config_destroy(&cfg);
 }
 

@@ -2142,12 +2142,8 @@ config_setting_t *config_setting_add(config_setting_t *parent,
 
   if((parent->type == CONFIG_TYPE_ARRAY) || (parent->type == CONFIG_TYPE_LIST))
     name = NULL;
-
-  if(name)
-  {
-    if(! __config_validate_name(name))
-      return(NULL);
-  }
+  else if(! name || ! __config_validate_name(name))
+    return(NULL); /* group members must have a valid name */
 
   existing = config_setting_get_member(parent, name);
   if(existing && !config_get_option(parent->config,
