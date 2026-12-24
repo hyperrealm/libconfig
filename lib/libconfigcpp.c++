@@ -218,7 +218,7 @@ SettingException::SettingException(const Setting &setting, const char *name)
 {
   std::stringstream sstr;
   __constructPath(setting, sstr);
-  sstr << '.' << name;
+  sstr << '.' << (name ? name : "(null)");
 
   _path = __safe_strdup(sstr.str().c_str());
 }
