@@ -544,10 +544,20 @@ int libconfig_format_time_interval(long long sec, long nsec,
   int64_t rem[2];
   
   if((sec < 0) || (nsec < 0))
+  {
+    if(buf && (buflen > 0))
+      buf[0] = '\0';
     return(-1);
+  }
 
-  /* Normalize components */
-  rem[0] = sec + (nsec / 1000000000U);
+  /* Normalize components, rejecting overflow instead of wrapping. */
+  if(sec > INT64_MAX - (nsec / 1000000000L))
+  {
+    if(buf && (buflen > 0))
+      buf[0] = '\0';
+    return(-1);
+  }
+  rem[0] = sec + (nsec / 1000000000L);
   rem[1] = nsec % 1000000000U;
   
   if((rem[0] == 0) && (rem[1] == 0))
