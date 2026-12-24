@@ -1339,10 +1339,12 @@ These functions set the value of the given @var{setting} to
 @var{value}. On success, they return @code{CONFIG_TRUE}. If the
 setting does not match the type of the value, they return
 @code{CONFIG_FALSE}. @code{config_setting_set_time_interval()} stores
-the time interval in normalized
-form. @code{config_setting_set_string()} makes a copy of the passed
-string @var{value}, so it may be subsequently freed or modified by the
-caller without affecting the value of the setting.
+the time interval in normalized form; if normalization produces an
+overflow in the @i{seconds} component, or if either component of the
+time interval is negative, it rejects the value and returns @code{CONFIG_FALSE}.
+@code{config_setting_set_string()} makes a copy of the passed string
+@var{value}, so it may be subsequently freed or modified by the caller
+without affecting the value of the setting.
 
 @end deftypefun
 
@@ -2206,7 +2208,10 @@ If the assignment is invalid due to a type mismatch, a
 These assignment operators allow values of type @i{bool}, @i{int},
 @i{long}, @i{long long}, @i{float}, @i{double}, @i{TimeInterval},
 @i{const char *}, and @i{std::string} to be assigned to a
-setting. Time intervals are stored in normalized form. In the case of
+setting. Time intervals are stored in normalized form; if normalization
+produces an overflow in the @i{seconds} component, or if either component
+of the time interval is negative, the value is rejected and a
+@code{SettingRangeException} is thrown. In the case of
 strings, the library makes a copy of the passed string @var{value}, so
 it may be subsequently freed or modified by the caller without
 affecting the value of the setting.

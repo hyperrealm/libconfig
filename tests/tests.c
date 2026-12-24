@@ -1864,27 +1864,27 @@ TT_TEST(TimeIntervalValidation)
   TT_ASSERT_PTR_NOTNULL(setting);
 
   /* Negative components are rejected and leave the value unchanged. */
-  value.seconds = -1;
+  value.seconds = -1L;
   value.nanoseconds = 0;
   TT_EXPECT_FALSE(config_setting_set_time_interval(setting, value));
-  value.seconds = 0;
+  value.seconds = 0L;
   value.nanoseconds = -1;
   TT_EXPECT_FALSE(config_setting_set_time_interval(setting, value));
 
   /* Excess nanoseconds are normalized into seconds. */
-  value.seconds = 1;
-  value.nanoseconds = 2100000000L;
+  value.seconds = 1L;
+  value.nanoseconds = 2100000000;
   TT_ASSERT_TRUE(config_setting_set_time_interval(setting, value));
   value = config_setting_get_time_interval(setting);
-  TT_EXPECT_INT64_EQ(value.seconds, 3);
-  TT_EXPECT_INT_EQ(value.nanoseconds, 100000000L);
+  TT_EXPECT_INT64_EQ(value.seconds, 3L);
+  TT_EXPECT_INT_EQ(value.nanoseconds, 100000000);
 
   /* Normalization that would overflow seconds is rejected. */
   value.seconds = LLONG_MAX;
-  value.nanoseconds = 2000000000L;
+  value.nanoseconds = 2000000000;
   TT_EXPECT_FALSE(config_setting_set_time_interval(setting, value));
   value = config_setting_get_time_interval(setting);
-  TT_EXPECT_INT64_EQ(value.seconds, 3);
+  TT_EXPECT_INT64_EQ(value.seconds, 3L);
 
   /* The stored value round-trips through the writer and parser. */
   stream = tmpfile();
@@ -1897,8 +1897,8 @@ TT_TEST(TimeIntervalValidation)
     setting = config_lookup(&restored, "timeout");
     TT_ASSERT_PTR_NOTNULL(setting);
     value = config_setting_get_time_interval(setting);
-    TT_EXPECT_INT64_EQ(value.seconds, 3);
-    TT_EXPECT_INT_EQ(value.nanoseconds, 100000000L);
+    TT_EXPECT_INT64_EQ(value.seconds, 3L);
+    TT_EXPECT_INT_EQ(value.nanoseconds, 100000000);
     fclose(stream);
   }
 
