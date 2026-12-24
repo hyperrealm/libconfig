@@ -1822,6 +1822,44 @@ TT_TEST(LiteralStringRoundTrip)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(InvalidTimeIntervalWrite)
+{
+  config_t cfg;
+  config_setting_t *setting;
+  config_time_interval_t value;
+  FILE *stream;
+  char buf[256];
+  size_t n;
+
+  /* The setter stores the value as given, so negative and unnormalized
+     intervals reach the writer. Writing one must not overflow or print
+     uninitialized memory. */
+  config_init(&cfg);
+  setting = config_setting_add(config_root_setting(&cfg), "x",
+                               CONFIG_TYPE_TIME_INTERVAL);
+  TT_ASSERT_PTR_NOTNULL(setting);
+
+  value.seconds = -1;
+  value.nanoseconds = 0;
+  TT_ASSERT_TRUE(config_setting_set_time_interval(setting, value));
+
+  stream = tmpfile();
+  TT_ASSERT_PTR_NOTNULL(stream);
+  if(stream)
+  {
+    config_write(&cfg, stream);
+    rewind(stream);
+    n = fread(buf, 1, sizeof(buf) - 1, stream);
+    buf[n] = '\0';
+    TT_ASSERT_STR_EQ(buf, "x = ;\n");
+    fclose(stream);
+  }
+
+  config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
 int main(int argc, char **argv)
 {
   int failures;
@@ -1865,6 +1903,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, UnterminatedStrings);
   TT_SUITE_TEST(LibConfigTests, UnsetLiteralString);
   TT_SUITE_TEST(LibConfigTests, LiteralStringRoundTrip);
+  TT_SUITE_TEST(LibConfigTests, InvalidTimeIntervalWrite);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);
