@@ -543,8 +543,18 @@ int libconfig_format_time_interval(long long sec, long nsec,
   int total = 0;
   int64_t rem[2];
   
-  if((sec < 0) || (nsec < 0))
+  /* config_setting_set_time_interval() stores the value as given, so a
+     negative or unnormalized interval can reach here. Reject it without
+     overflowing, and always leave buf NUL-terminated: the caller in
+     config_write() fputs() buf without checking the return value, so
+     returning -1 with buf untouched would print uninitialized memory. */
+  if((sec < 0) || (nsec < 0) ||
+     (sec > (INT64_MAX - (nsec / 1000000000L))))
+  {
+    if(buf && (buflen > 0))
+      buf[0] = '\0';
     return(-1);
+  }
 
   /* Normalize components */
   rem[0] = sec + (nsec / 1000000000U);
