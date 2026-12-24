@@ -26,6 +26,7 @@
 
 #include <ctype.h>
 #include <float.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -370,18 +371,150 @@ static void __config_write_value(const config_t *config,
 
 /* ------------------------------------------------------------------------- */
 
+/* Name index for large groups: looking a setting up by name, which
+   happens for every setting added, used to scan the whole group, so
+   parsing n settings took O(n^2) time. Groups at or above the
+   threshold get a hash index (load at most 0.7, dropped if the group
+   shrinks below the threshold); smaller groups keep the linear scan. */
+#define CONFIG_LIST_HASH_THRESHOLD 64
+
+static unsigned long long __config_list_splitmix64(unsigned long long x)
+{
+  x ^= x >> 30;
+  x *= 0xbf58476d1ce4e5b9ULL;
+  x ^= x >> 27;
+  x *= 0x94d049bb133111ebULL;
+  x ^= x >> 31;
+  return(x);
+}
+
+/* FNV-1a seeded with the list address, mixed with splitmix64. */
+static unsigned long long __config_list_hash_name(const config_list_t *list, const char *name, size_t namelen)
+{
+  unsigned long long hash = 1469598103934665603ULL;
+  size_t i;
+  hash ^= __config_list_splitmix64(
+    (unsigned long long)(size_t)(const void *)list);
+  for(i = 0; i < namelen; ++i)
+  {
+    hash ^= (unsigned long long)(unsigned char)name[i];
+    hash *= 1099511628211ULL;
+  }
+  return(__config_list_splitmix64(hash));
+}
+
+static void __config_list_hash_insert(config_setting_t **hash, unsigned int hash_size,
+                                      const config_list_t *list, config_setting_t *setting)
+{
+  unsigned int i = (unsigned int)(
+    __config_list_hash_name(list, setting->name, strlen(setting->name)) % hash_size);
+  unsigned int probes;
+  for(probes = 0; probes < hash_size; ++probes)
+  {
+    /* A later setting with the same name overrides the earlier one. */
+    if(!hash[i] || (strcmp(hash[i]->name, setting->name) == 0))
+    {
+      hash[i] = setting;
+      return;
+    }
+    i = (i + 1) % hash_size;
+  }
+}
+static void __config_list_hash_drop(config_list_t *list)
+{
+  free(list->hash);
+  list->hash = NULL;
+  list->hash_size = 0;
+}
+static void __config_list_hash_rebuild(config_list_t *list, unsigned int hash_size)
+{
+  config_setting_t **hash =
+    (config_setting_t **)calloc(hash_size, sizeof(config_setting_t *));
+  unsigned int i;
+  if(!hash)
+  {
+    __config_list_hash_drop(list);
+    return;
+  }
+  for(i = 0; i < list->length; ++i)
+  {
+    if(list->elements[i]->name)
+      __config_list_hash_insert(hash, hash_size, list, list->elements[i]);
+  }
+  free(list->hash);
+  list->hash = hash;
+  list->hash_size = hash_size;
+}
+static unsigned int __config_list_hash_size_for(unsigned int length)
+{
+  unsigned int hash_size = 128;
+  while(((unsigned long long)length * 10
+         > (unsigned long long)hash_size * 7)
+        && (hash_size <= UINT_MAX / 2))
+    hash_size *= 2;
+  return(hash_size);
+}
+static void __config_list_hash_add(config_list_t *list, config_setting_t *setting)
+{
+  if(!setting->name)
+    return;
+  if(!list->hash)
+  {
+    if(list->length >= CONFIG_LIST_HASH_THRESHOLD)
+      __config_list_hash_rebuild(
+        list, __config_list_hash_size_for(list->length));
+    return;
+  }
+  if((unsigned long long)list->length * 10
+     > (unsigned long long)list->hash_size * 7)
+    __config_list_hash_rebuild(
+      list, __config_list_hash_size_for(list->length));
+  else
+    __config_list_hash_insert(list->hash, list->hash_size, list, setting);
+}
+
+static void __config_list_hash_remove(config_list_t *list)
+{
+  if(!list->hash)
+    return;
+  if(list->length < CONFIG_LIST_HASH_THRESHOLD)
+    __config_list_hash_drop(list);
+  else
+    /* Rebuilding also restores any setting this one was overriding. */
+    __config_list_hash_rebuild(list, list->hash_size);
+}
+
+static config_setting_t *__config_list_hash_search(config_list_t *list, const char *name, size_t namelen)
+{
+  unsigned int i = (unsigned int)(
+    __config_list_hash_name(list, name, namelen) % list->hash_size);
+  unsigned int probes;
+  for(probes = 0; probes < list->hash_size; ++probes)
+  {
+    config_setting_t *setting = list->hash[i];
+    if(!setting || ((strlen(setting->name) == namelen)
+                   && (strncmp(setting->name, name, namelen) == 0)))
+      return(setting);
+    i = (i + 1) % list->hash_size;
+  }
+  return(NULL);
+}
+
 static void __config_list_add(config_list_t *list, config_setting_t *setting)
 {
-  if((list->length % CHUNK_SIZE) == 0)
+  if(list->length == list->capacity)
   {
+    unsigned int capacity = list->capacity
+      ? list->capacity + list->capacity / 2
+      : CHUNK_SIZE;
     list->elements = (config_setting_t **)libconfig_reallocarray(
-      list->elements,
-      libconfig_size_add(list->length, CHUNK_SIZE),
-      sizeof(config_setting_t *));
+      list->elements, capacity, sizeof(config_setting_t *));
+    list->capacity = capacity;
   }
 
   list->elements[list->length] = setting;
   list->length++;
+  __config_list_hash_add(list, setting);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -399,6 +532,21 @@ static config_setting_t *__config_list_search(config_list_t *list,
 
   if(! list || ! name)
     return(NULL);
+
+  if(list->hash)
+  {
+    config_setting_t *setting =
+      __config_list_hash_search(list, name, namelen);
+    if(setting && idx)
+    {
+      for(i = 0; i < list->length; ++i)
+      {
+        if(list->elements[i] == setting)
+          *idx = i;
+      }
+    }
+    return(setting);
+  }
 
   for(i = 0, found = list->elements; i < list->length; i++, found++)
   {
@@ -435,8 +583,8 @@ static config_setting_t *__config_list_remove(config_list_t *list,
           count * sizeof(config_setting_t *));
 
   list->length--;
+  __config_list_hash_remove(list);
 
-  /* possibly realloc smaller? */
 
   return(removed);
 }
@@ -484,6 +632,7 @@ static void __config_list_destroy(config_list_t *list)
     __delete(list->elements);
   }
 
+  __delete(list->hash);
   __delete(list);
 }
 
