@@ -1052,6 +1052,12 @@ yydestruct (const char *yymsg,
 #line 1053 "grammar.c"
         break;
 
+    case YYSYMBOL_TOK_LITERAL_STRING: /* TOK_LITERAL_STRING  */
+#line 97 "grammar.y"
+            { free(((*yyvaluep).sval)); }
+#line 1059 "grammar.c"
+        break;
+
       default:
         break;
     }
@@ -1337,7 +1343,7 @@ yyreduce:
       CAPTURE_PARSE_POS(ctx->setting);
     }
   }
-#line 1341 "grammar.c"
+#line 1347 "grammar.c"
     break;
 
   case 13: /* $@2: %empty  */
@@ -1355,7 +1361,7 @@ yyreduce:
       ctx->setting = NULL;
     }
   }
-#line 1359 "grammar.c"
+#line 1365 "grammar.c"
     break;
 
   case 14: /* array: TOK_ARRAY_START $@2 simple_value_list_optional TOK_ARRAY_END  */
@@ -1364,7 +1370,7 @@ yyreduce:
     if(ctx->parent)
       ctx->parent = ctx->parent->parent;
   }
-#line 1368 "grammar.c"
+#line 1374 "grammar.c"
     break;
 
   case 15: /* $@3: %empty  */
@@ -1382,7 +1388,7 @@ yyreduce:
       ctx->setting = NULL;
     }
   }
-#line 1386 "grammar.c"
+#line 1392 "grammar.c"
     break;
 
   case 16: /* list: TOK_LIST_START $@3 value_list_optional TOK_LIST_END  */
@@ -1391,31 +1397,31 @@ yyreduce:
     if(ctx->parent)
       ctx->parent = ctx->parent->parent;
   }
-#line 1395 "grammar.c"
+#line 1401 "grammar.c"
     break;
 
   case 21: /* string: TOK_STRING  */
 #line 195 "grammar.y"
                { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval), 0); free((yyvsp[0].sval)); }
-#line 1401 "grammar.c"
+#line 1407 "grammar.c"
     break;
 
   case 22: /* string: TOK_LITERAL_STRING  */
 #line 197 "grammar.y"
     { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval), 1); free((yyvsp[0].sval)); }
-#line 1407 "grammar.c"
+#line 1413 "grammar.c"
     break;
 
   case 23: /* string: string TOK_STRING  */
 #line 199 "grammar.y"
     { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval), 0); free((yyvsp[0].sval)); }
-#line 1413 "grammar.c"
+#line 1419 "grammar.c"
     break;
 
   case 24: /* string: string TOK_LITERAL_STRING  */
 #line 201 "grammar.y"
     { libconfig_parsectx_append_string(ctx, (yyvsp[0].sval), 1); free((yyvsp[0].sval)); }
-#line 1419 "grammar.c"
+#line 1425 "grammar.c"
     break;
 
   case 25: /* simple_value: TOK_BOOLEAN  */
@@ -1439,7 +1445,7 @@ yyreduce:
     else
       config_setting_set_bool(ctx->setting, (int)(yyvsp[0].ival));
   }
-#line 1443 "grammar.c"
+#line 1449 "grammar.c"
     break;
 
   case 26: /* simple_value: TOK_INTEGER  */
@@ -1465,7 +1471,7 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_DEFAULT);
     }
   }
-#line 1469 "grammar.c"
+#line 1475 "grammar.c"
     break;
 
   case 27: /* simple_value: TOK_INTEGER64  */
@@ -1491,7 +1497,7 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_DEFAULT);
     }
   }
-#line 1495 "grammar.c"
+#line 1501 "grammar.c"
     break;
 
   case 28: /* simple_value: TOK_HEX  */
@@ -1517,7 +1523,7 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_HEX);
     }
   }
-#line 1521 "grammar.c"
+#line 1527 "grammar.c"
     break;
 
   case 29: /* simple_value: TOK_HEX64  */
@@ -1543,7 +1549,7 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_HEX);
     }
   }
-#line 1547 "grammar.c"
+#line 1553 "grammar.c"
     break;
 
   case 30: /* simple_value: TOK_BIN  */
@@ -1569,7 +1575,7 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_BIN);
     }
   }
-#line 1573 "grammar.c"
+#line 1579 "grammar.c"
     break;
 
   case 31: /* simple_value: TOK_BIN64  */
@@ -1595,7 +1601,7 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_BIN);
     }
   }
-#line 1599 "grammar.c"
+#line 1605 "grammar.c"
     break;
 
   case 32: /* simple_value: TOK_OCT  */
@@ -1621,7 +1627,7 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_OCT);
     }
   }
-#line 1625 "grammar.c"
+#line 1631 "grammar.c"
     break;
 
   case 33: /* simple_value: TOK_OCT64  */
@@ -1647,7 +1653,7 @@ yyreduce:
       config_setting_set_format(ctx->setting, CONFIG_FORMAT_OCT);
     }
   }
-#line 1651 "grammar.c"
+#line 1657 "grammar.c"
     break;
 
   case 34: /* simple_value: TOK_FLOAT  */
@@ -1669,7 +1675,7 @@ yyreduce:
     else
       config_setting_set_float(ctx->setting, (yyvsp[0].fval));
   }
-#line 1673 "grammar.c"
+#line 1679 "grammar.c"
     break;
 
   case 35: /* simple_value: TOK_TIME_INTERVAL  */
@@ -1692,7 +1698,7 @@ yyreduce:
     else
       config_setting_set_time_interval(ctx->setting, (yyvsp[0].tval));
   }
-#line 1696 "grammar.c"
+#line 1702 "grammar.c"
     break;
 
   case 36: /* simple_value: string  */
@@ -1731,7 +1737,7 @@ yyreduce:
       __delete(s);
     }
   }
-#line 1735 "grammar.c"
+#line 1741 "grammar.c"
     break;
 
   case 47: /* $@4: %empty  */
@@ -1749,7 +1755,7 @@ yyreduce:
       ctx->setting = NULL;
     }
   }
-#line 1753 "grammar.c"
+#line 1759 "grammar.c"
     break;
 
   case 48: /* group: TOK_GROUP_START $@4 setting_list_optional TOK_GROUP_END  */
@@ -1758,11 +1764,11 @@ yyreduce:
     if(ctx->parent)
       ctx->parent = ctx->parent->parent;
   }
-#line 1762 "grammar.c"
+#line 1768 "grammar.c"
     break;
 
 
-#line 1766 "grammar.c"
+#line 1772 "grammar.c"
 
       default: break;
     }

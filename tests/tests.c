@@ -1761,6 +1761,29 @@ TT_TEST(UnterminatedStrings)
   }
 }
 
+TT_TEST(LiteralStringSyntaxError)
+{
+  /* A literal string that the parser discards on a syntax error must be
+     freed (the leak shows up under LeakSanitizer). */
+  static const char *string_cases[] = { "'name' = 1;",
+					"s = 1 'trailing';",
+					"s = ( 'a', 1 'b' );",
+					"s = '';;'' 'x'",
+					NULL };
+  const char **string_case;
+
+  for (string_case = string_cases; *string_case; ++string_case)
+  {
+    config_t cfg;
+
+    config_init(&cfg);
+
+    TT_EXPECT_FALSE(config_read_string(&cfg, *string_case));
+
+    config_destroy(&cfg);
+  }
+}
+
 TT_TEST(UnsetLiteralString)
 {
   config_t cfg;
@@ -1928,6 +1951,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, SubstituteByteInInput);
   TT_SUITE_TEST(LibConfigTests, StringTypes);
   TT_SUITE_TEST(LibConfigTests, UnterminatedStrings);
+  TT_SUITE_TEST(LibConfigTests, LiteralStringSyntaxError);
   TT_SUITE_TEST(LibConfigTests, UnsetLiteralString);
   TT_SUITE_TEST(LibConfigTests, LiteralStringRoundTrip);
   TT_SUITE_TEST(LibConfigTests, TimeIntervalValidation);
