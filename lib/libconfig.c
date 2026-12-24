@@ -868,7 +868,12 @@ void config_set_float_precision(config_t *config, unsigned short digits)
 {
   config_assert(config != NULL);
 
-  config->float_precision = digits;
+  /* As per documentation: valid values range from 0 to about 15, and
+     values up to 255 are accepted and stored. Larger values would make
+     the writer truncate the formatted value to fit its fixed-size
+     buffer, cutting off the exponent of a small value written in
+     scientific notation and silently changing its magnitude. */
+  config->float_precision = (digits <= 255) ? digits : 255;
 }
 
 /* ------------------------------------------------------------------------- */
