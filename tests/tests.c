@@ -1357,6 +1357,52 @@ TT_TEST(WriteLargeFloat)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(FloatPrecisionClamp)
+{
+  config_t cfg, restored;
+  config_setting_t *setting;
+  FILE *stream = tmpfile();
+  double value = 0.0;
+  int ok;
+
+  TT_ASSERT_TRUE(stream != NULL);
+  if(!stream)
+    return;
+
+  config_init(&cfg);
+  config_init(&restored);
+  config_set_option(&cfg, CONFIG_OPTION_ALLOW_SCIENTIFIC_NOTATION,
+                    CONFIG_TRUE);
+
+  /* Values above the documented maximum of 255 are clamped, like the
+     tab width. Unclamped, this precision made the writer truncate the
+     formatted value and cut off the exponent, so the value read back
+     was larger by a factor of 10^308. */
+  config_set_float_precision(&cfg, 65535);
+  TT_EXPECT_INT_EQ(config_get_float_precision(&cfg), 255);
+
+  setting = config_setting_add(config_root_setting(&cfg), "v",
+                               CONFIG_TYPE_FLOAT);
+  TT_ASSERT_TRUE(config_setting_set_float(setting,
+                                          2.2250738585072014e-308));
+
+  config_write(&cfg, stream);
+  rewind(stream);
+  ok = config_read(&restored, stream);
+  TT_ASSERT_TRUE(ok);
+  if(ok)
+  {
+    TT_EXPECT_TRUE(config_lookup_float(&restored, "v", &value));
+    TT_EXPECT_TRUE(value == 2.2250738585072014e-308);
+  }
+
+  fclose(stream);
+  config_destroy(&restored);
+  config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
 TT_TEST(OverflowingFloatLiteral)
 {
   static const char *inputs[] = { "v = 1e999;\n", "v = -1e999;\n" };
