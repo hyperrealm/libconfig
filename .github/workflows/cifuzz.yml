@@ -1,9 +1,9 @@
 name: CIFuzz
 on:
-  push:
-    branches:
-      - master
-  pull_request:
+  workflow_run:
+    workflows: ["Build tests"]
+    types: [completed]
+
 permissions: {}
 jobs:
   Fuzzing:
