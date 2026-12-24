@@ -193,10 +193,18 @@ static void __config_write_value(const config_t *config,
     /* time interval */
     case CONFIG_TYPE_TIME_INTERVAL:
     {
-      libconfig_format_time_interval(value->tval.seconds,
-				     value->tval.nanoseconds,
-				     value_buf, sizeof(value_buf));
-      fputs(value_buf, stream);
+      if(libconfig_format_time_interval(value->tval.seconds,
+					value->tval.nanoseconds,
+					value_buf, sizeof(value_buf)) < 0)
+      {
+	/* Cannot happen for values accepted by the setter; write a
+	   valid zero interval rather than an uninitialized buffer. */
+	fputs("0s", stream);
+      }
+      else
+      {
+	fputs(value_buf, stream);
+      }
       break;
     }
 
@@ -1436,6 +1444,26 @@ int config_setting_set_time_interval(config_setting_t *setting,
 				     config_time_interval_t value)
 {
   config_assert(setting != NULL);
+
+  /* A time interval is a non-negative duration. Reject negative
+     components: the writer cannot represent them, so accepting them
+     would produce output the parser cannot read back. This mirrors
+     config_setting_set_float() rejecting NaN/infinities. Normalize
+     excess nanoseconds into seconds, rejecting on overflow, as the
+     parser does for overflowing literals. */
+  if((value.seconds < 0) || (value.nanoseconds < 0))
+    return(CONFIG_FALSE);
+
+  if(value.nanoseconds >= 1000000000L)
+  {
+    long long extra = value.nanoseconds / 1000000000L;
+
+    if(value.seconds > LLONG_MAX - extra)
+      return(CONFIG_FALSE);
+
+    value.seconds += extra;
+    value.nanoseconds %= 1000000000L;
+  }
 
   if(setting->type == CONFIG_TYPE_NONE)
     setting->type = CONFIG_TYPE_TIME_INTERVAL;

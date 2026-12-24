@@ -20,6 +20,7 @@
    ----------------------------------------------------------------------------
 */
 
+#include <limits.h>
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1826,6 +1827,64 @@ TT_TEST(LiteralStringRoundTrip)
   config_destroy(&cfg);
 }
 
+
+TT_TEST(TimeIntervalValidation)
+{
+  config_t cfg, restored;
+  config_setting_t *setting;
+  config_time_interval_t value;
+  FILE *stream;
+
+  config_init(&cfg);
+  config_init(&restored);
+
+  setting = config_setting_add(config_root_setting(&cfg), "timeout",
+                               CONFIG_TYPE_TIME_INTERVAL);
+  TT_ASSERT_PTR_NOTNULL(setting);
+
+  /* Negative components are rejected and leave the value unchanged. */
+  value.seconds = -1;
+  value.nanoseconds = 0;
+  TT_EXPECT_FALSE(config_setting_set_time_interval(setting, value));
+  value.seconds = 0;
+  value.nanoseconds = -1;
+  TT_EXPECT_FALSE(config_setting_set_time_interval(setting, value));
+
+  /* Excess nanoseconds are normalized into seconds. */
+  value.seconds = 1;
+  value.nanoseconds = 2500000000L;
+  TT_ASSERT_TRUE(config_setting_set_time_interval(setting, value));
+  value = config_setting_get_time_interval(setting);
+  TT_EXPECT_TRUE(value.seconds == 3);
+  TT_EXPECT_TRUE(value.nanoseconds == 500000000L);
+
+  /* Normalization that would overflow seconds is rejected. */
+  value.seconds = LLONG_MAX;
+  value.nanoseconds = 2000000000L;
+  TT_EXPECT_FALSE(config_setting_set_time_interval(setting, value));
+  value = config_setting_get_time_interval(setting);
+  TT_EXPECT_TRUE(value.seconds == 3);
+
+  /* The stored value round-trips through the writer and parser. */
+  stream = tmpfile();
+  TT_ASSERT_PTR_NOTNULL(stream);
+  if(stream)
+  {
+    config_write(&cfg, stream);
+    rewind(stream);
+    TT_ASSERT_TRUE(config_read(&restored, stream));
+    setting = config_lookup(&restored, "timeout");
+    TT_ASSERT_PTR_NOTNULL(setting);
+    value = config_setting_get_time_interval(setting);
+    TT_EXPECT_TRUE(value.seconds == 3);
+    TT_EXPECT_TRUE(value.nanoseconds == 500000000L);
+    fclose(stream);
+  }
+
+  config_destroy(&restored);
+  config_destroy(&cfg);
+}
+
 /* ------------------------------------------------------------------------- */
 
 int main(int argc, char **argv)
@@ -1871,6 +1930,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, UnterminatedStrings);
   TT_SUITE_TEST(LibConfigTests, UnsetLiteralString);
   TT_SUITE_TEST(LibConfigTests, LiteralStringRoundTrip);
+  TT_SUITE_TEST(LibConfigTests, TimeIntervalValidation);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);
