@@ -1722,8 +1722,8 @@ yyreduce:
       }
       else
       {
-        config_setting_set_format(e, (literal ? CONFIG_FORMAT_DEFAULT
-				      : CONFIG_FORMAT_LITERAL));
+        config_setting_set_format(e, (literal ? CONFIG_FORMAT_LITERAL
+				      : CONFIG_FORMAT_DEFAULT));
         CAPTURE_PARSE_POS(e);
       }
     }

@@ -1895,6 +1895,46 @@ TT_TEST(LiteralStringRoundTrip)
   config_destroy(&cfg);
 }
 
+TT_TEST(StringFormatInListsAndArrays)
+{
+  static const char *text =
+    "l = ( \"a\\nb\", 'c\\d', 'e' \"f\" );\n"
+    "a = [ \"g\", 'h' ];\n";
+  static const char *lines[] = { "l = ( \"a\\nb\", 'c\\d', \"ef\" );\n",
+                                 "a = [ \"g\", 'h' ];\n" };
+  config_t cfg;
+  config_setting_t *list;
+  FILE *stream;
+  char line[64];
+
+  config_init(&cfg);
+
+  TT_ASSERT_TRUE(config_read_string(&cfg, text));
+
+  list = config_lookup(&cfg, "l");
+  TT_ASSERT_PTR_NOTNULL(list);
+  TT_EXPECT_INT_EQ(config_setting_get_format(config_setting_get_elem(list, 0)),
+                   CONFIG_FORMAT_DEFAULT);
+  TT_EXPECT_INT_EQ(config_setting_get_format(config_setting_get_elem(list, 1)),
+                   CONFIG_FORMAT_LITERAL);
+
+  /* Each string has to be written in the kind of quotes it was read with. */
+  stream = tmpfile();
+  TT_ASSERT_PTR_NOTNULL(stream);
+  if(stream)
+  {
+    config_write(&cfg, stream);
+    rewind(stream);
+    TT_ASSERT_PTR_NOTNULL(fgets(line, sizeof(line), stream));
+    TT_EXPECT_STR_EQ(line, lines[0]);
+    TT_ASSERT_PTR_NOTNULL(fgets(line, sizeof(line), stream));
+    TT_EXPECT_STR_EQ(line, lines[1]);
+    fclose(stream);
+  }
+
+  config_destroy(&cfg);
+}
+
 TT_TEST(TimeIntervalValidation)
 {
   config_t cfg, restored;
@@ -1998,6 +2038,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, LiteralStringSyntaxError);
   TT_SUITE_TEST(LibConfigTests, UnsetLiteralString);
   TT_SUITE_TEST(LibConfigTests, LiteralStringRoundTrip);
+  TT_SUITE_TEST(LibConfigTests, StringFormatInListsAndArrays);
   TT_SUITE_TEST(LibConfigTests, TimeIntervalValidation);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
