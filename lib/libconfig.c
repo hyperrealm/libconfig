@@ -1445,30 +1445,40 @@ int config_setting_get_time_interval_safe(
 
 /* ------------------------------------------------------------------------- */
 
-int config_setting_set_time_interval(config_setting_t *setting,
-				     config_time_interval_t value)
+static int __config_normalize_time_interval(config_time_interval_t *value)
 {
-  config_assert(setting != NULL);
-
   /* A time interval is a non-negative duration. Reject negative
      components: the writer cannot represent them, so accepting them
      would produce output the parser cannot read back. This mirrors
      config_setting_set_float() rejecting NaN/infinities. Normalize
      excess nanoseconds into seconds, rejecting on overflow, as the
      parser does for overflowing literals. */
-  if((value.seconds < 0) || (value.nanoseconds < 0))
+  if((value->seconds < 0) || (value->nanoseconds < 0))
     return(CONFIG_FALSE);
 
-  if(value.nanoseconds >= 1000000000L)
+  if(value->nanoseconds >= 1000000000L)
   {
-    long long extra = value.nanoseconds / 1000000000L;
+    long long extra = value->nanoseconds / 1000000000L;
 
-    if(value.seconds > LLONG_MAX - extra)
+    if(value->seconds > LLONG_MAX - extra)
       return(CONFIG_FALSE);
 
-    value.seconds += extra;
-    value.nanoseconds %= 1000000000L;
+    value->seconds += extra;
+    value->nanoseconds %= 1000000000L;
   }
+
+  return(CONFIG_TRUE);
+}
+
+/* ------------------------------------------------------------------------- */
+
+int config_setting_set_time_interval(config_setting_t *setting,
+                                     config_time_interval_t value)
+{
+  config_assert(setting != NULL);
+
+  if(! __config_normalize_time_interval(&value))
+    return(CONFIG_FALSE);
 
   if(setting->type == CONFIG_TYPE_NONE)
     setting->type = CONFIG_TYPE_TIME_INTERVAL;
@@ -1988,6 +1998,11 @@ config_setting_t *config_setting_set_time_interval_elem(
 
   if((setting->type != CONFIG_TYPE_ARRAY)
      && (setting->type != CONFIG_TYPE_LIST))
+    return(NULL);
+
+  /* Validate before creating an element, so failed appends leave
+     the array or list unchanged. */
+  if(! __config_normalize_time_interval(&value))
     return(NULL);
 
   if(idx < 0)
