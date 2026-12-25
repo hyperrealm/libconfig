@@ -2119,6 +2119,55 @@ TT_TEST(TimeIntervalValidation)
   config_destroy(&cfg);
 }
 
+TT_TEST(TimeIntervalElementValidation)
+{
+  config_t cfg;
+  config_setting_t *container, *element;
+  config_time_interval_t invalid[] = { {-1, 0}, {0, -1},
+                                     {LLONG_MAX, 1000000000L} };
+  config_time_interval_t value = {1, 2100000000L};
+  int type, i;
+
+  config_init(&cfg);
+
+  for(type = CONFIG_TYPE_ARRAY; type <= CONFIG_TYPE_LIST; ++type)
+  {
+    container = config_setting_add(config_root_setting(&cfg),
+                                   type == CONFIG_TYPE_ARRAY ? "array" : "list",
+                                   type);
+    TT_ASSERT_PTR_NOTNULL(container);
+
+    /* Failed appends must not create a new zero-duration element. */
+    for(i = 0; i < 3; ++i)
+    {
+      TT_EXPECT_PTR_NULL(config_setting_set_time_interval_elem(
+                           container, -1, invalid[i]));
+      TT_EXPECT_INT_EQ(config_setting_length(container), 0);
+    }
+
+    element = config_setting_set_time_interval_elem(container, -1, value);
+    TT_ASSERT_PTR_NOTNULL(element);
+    TT_EXPECT_INT_EQ(config_setting_length(container), 1);
+    TT_EXPECT_INT64_EQ(config_setting_get_time_interval(element).seconds, 3);
+    TT_EXPECT_INT_EQ(config_setting_get_time_interval(element).nanoseconds,
+                     100000000);
+
+    for(i = 0; i < 3; ++i)
+    {
+      TT_EXPECT_PTR_NULL(config_setting_set_time_interval_elem(
+                           container, -1, invalid[i]));
+      TT_EXPECT_PTR_NULL(config_setting_set_time_interval_elem(
+                           container, 0, invalid[i]));
+      TT_EXPECT_INT_EQ(config_setting_length(container), 1);
+      TT_EXPECT_INT64_EQ(config_setting_get_time_interval(element).seconds, 3);
+      TT_EXPECT_INT_EQ(config_setting_get_time_interval(element).nanoseconds,
+                       100000000);
+    }
+  }
+
+  config_destroy(&cfg);
+}
+
 /* ------------------------------------------------------------------------- */
 
 int main(int argc, char **argv)
@@ -2170,6 +2219,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, LiteralStringRoundTrip);
   TT_SUITE_TEST(LibConfigTests, StringFormatInListsAndArrays);
   TT_SUITE_TEST(LibConfigTests, TimeIntervalValidation);
+  TT_SUITE_TEST(LibConfigTests, TimeIntervalElementValidation);
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);
