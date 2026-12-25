@@ -68,7 +68,7 @@ FILE *posix_fopen(const char *path, const char *mode)
 {
   wchar_t *wpath, *wmode;
   int path_len, mode_len;
-  FILE *stream;
+  FILE *stream = NULL;
 
   path_len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1,
                                  NULL, 0);
@@ -87,12 +87,13 @@ FILE *posix_fopen(const char *path, const char *mode)
     return(NULL);
   }
 
-  MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wpath,
-                      path_len);
-  MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, mode, -1, wmode,
-                      mode_len);
-
-  stream = _wfopen(wpath, wmode);
+  if((MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wpath,
+                          path_len) != 0)
+     && (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, mode, -1, wmode,
+                             mode_len) != 0))
+    stream = _wfopen(wpath, wmode);
+  else
+    errno = EINVAL;
 
   free(wpath);
   free(wmode);
