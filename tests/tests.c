@@ -35,6 +35,11 @@
 #define snprintf _snprintf
 #endif
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 #include <libconfig.h>
 #include <tinytest.h>
 
@@ -963,6 +968,91 @@ TT_TEST(ErrorStateOnReread)
   TT_ASSERT_PTR_NULL(config_error_file(&cfg));
 
   config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
+/* Open or remove a file by its UTF-8 name, independently of libconfig. */
+
+static FILE *fopen_utf8(const char *path, const char *mode)
+{
+#ifdef _WIN32
+  wchar_t wpath[MAX_PATH], wmode[8];
+
+  if(!MultiByteToWideChar(CP_UTF8, 0, path, -1, wpath, MAX_PATH)
+     || !MultiByteToWideChar(CP_UTF8, 0, mode, -1, wmode, 8))
+    return(NULL);
+
+  return(_wfopen(wpath, wmode));
+#else
+  return(fopen(path, mode));
+#endif
+}
+
+static void remove_utf8(const char *path)
+{
+#ifdef _WIN32
+  wchar_t wpath[MAX_PATH];
+
+  if(MultiByteToWideChar(CP_UTF8, 0, path, -1, wpath, MAX_PATH))
+    _wremove(wpath);
+#else
+  remove(path);
+#endif
+}
+
+TT_TEST(Utf8FileNames)
+{
+  /* "Vozdukh" in Cyrillic, encoded as UTF-8. */
+  const char *main_file =
+    "temp_\xD0\x92\xD0\xBE\xD0\xB7\xD0\xB4\xD1\x83\xD1\x85.cfg";
+  const char *include_file =
+    "temp_inc_\xD0\x92\xD0\xBE\xD0\xB7\xD0\xB4\xD1\x83\xD1\x85.cfg";
+  char include_text[128];
+  config_t cfg;
+  config_setting_t *setting;
+  FILE *fp;
+  int val;
+
+  remove_utf8(main_file);
+  remove_utf8(include_file);
+
+  /* The file is written under its UTF-8 name. */
+  config_init(&cfg);
+  setting = config_setting_add(config_root_setting(&cfg), "value",
+                               CONFIG_TYPE_INT);
+  TT_ASSERT_PTR_NOTNULL(setting);
+  TT_ASSERT_TRUE(config_setting_set_int(setting, 42));
+  TT_ASSERT_TRUE(config_write_file(&cfg, main_file));
+  config_destroy(&cfg);
+
+  fp = fopen_utf8(main_file, "rb");
+  TT_ASSERT_PTR_NOTNULL(fp);
+  fclose(fp);
+
+  /* And read back from it. */
+  config_init(&cfg);
+  TT_ASSERT_TRUE(config_read_file(&cfg, main_file));
+  TT_ASSERT_TRUE(config_lookup_int(&cfg, "value", &val));
+  TT_EXPECT_INT_EQ(42, val);
+  config_destroy(&cfg);
+
+  /* An included file can have a UTF-8 name too. */
+  fp = fopen_utf8(include_file, "wb");
+  TT_ASSERT_PTR_NOTNULL(fp);
+  fputs("included = 7;\n", fp);
+  fclose(fp);
+
+  snprintf(include_text, sizeof(include_text), "@include \"%s\"\n",
+           include_file);
+  config_init(&cfg);
+  TT_ASSERT_TRUE(config_read_string(&cfg, include_text));
+  TT_ASSERT_TRUE(config_lookup_int(&cfg, "included", &val));
+  TT_EXPECT_INT_EQ(7, val);
+  config_destroy(&cfg);
+
+  remove_utf8(main_file);
+  remove_utf8(include_file);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -2020,6 +2110,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, IncludeUnterminated);
   TT_SUITE_TEST(LibConfigTests, IncludePathBackslash);
   TT_SUITE_TEST(LibConfigTests, ErrorStateOnReread);
+  TT_SUITE_TEST(LibConfigTests, Utf8FileNames);
   TT_SUITE_TEST(LibConfigTests, ReadStream);
   TT_SUITE_TEST(LibConfigTests, NonDecimalInt64Suffix);
   TT_SUITE_TEST(LibConfigTests, IntegerBases);
