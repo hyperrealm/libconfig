@@ -936,6 +936,43 @@ TT_TEST(IncludePathBackslash)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(UnterminatedTopLevel)
+{
+  config_t cfg;
+  int val;
+
+  config_init(&cfg);
+
+  /* A comment, string or @include path left open at the top level must
+     not silently drop the rest of the input. */
+  TT_ASSERT_FALSE(config_read_string(&cfg, "x = 1; /*\nadmin = false;"));
+  TT_ASSERT_STR_EQ("unexpected end of file", config_error_text(&cfg));
+
+  TT_ASSERT_FALSE(config_read_string(&cfg, "s = \"a\" \"unterminated"));
+  TT_ASSERT_STR_EQ("unexpected end of file", config_error_text(&cfg));
+
+  TT_ASSERT_FALSE(config_read_string(&cfg, "x = 1;\n@include \"foo"));
+  TT_ASSERT_STR_EQ("unexpected end of file", config_error_text(&cfg));
+
+  TT_ASSERT_FALSE(config_read_string(&cfg, "s = \"abc"));
+  TT_ASSERT_STR_EQ("unexpected end of file", config_error_text(&cfg));
+
+  /* Closed constructs and a line comment at the end of the input still
+     parse. */
+  TT_ASSERT_TRUE(config_read_string(&cfg,
+                                    "x = 1; /* closed */ admin = false;"));
+  TT_ASSERT_TRUE(config_lookup_int(&cfg, "x", &val));
+  TT_ASSERT_INT_EQ(1, val);
+  TT_ASSERT_PTR_NOTNULL(config_lookup(&cfg, "admin"));
+
+  TT_ASSERT_TRUE(config_read_string(&cfg, "x = 1; // notes"));
+  TT_ASSERT_TRUE(config_read_string(&cfg, "x = 1; # notes"));
+
+  config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
 TT_TEST(ErrorStateOnReread)
 {
   config_t cfg;
@@ -2109,6 +2146,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, IncludeReadError);
   TT_SUITE_TEST(LibConfigTests, IncludeUnterminated);
   TT_SUITE_TEST(LibConfigTests, IncludePathBackslash);
+  TT_SUITE_TEST(LibConfigTests, UnterminatedTopLevel);
   TT_SUITE_TEST(LibConfigTests, ErrorStateOnReread);
   TT_SUITE_TEST(LibConfigTests, Utf8FileNames);
   TT_SUITE_TEST(LibConfigTests, ReadStream);
