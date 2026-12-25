@@ -61,6 +61,10 @@
 */
 extern int posix_fsync(int fd);
 
+/* Opens a file whose name is UTF-8 encoded. */
+#include <stdio.h>
+extern FILE *posix_fopen(const char *path, const char *mode);
+
 #if _MSC_VER <= 1800
 #define snprintf  _snprintf
 #endif
@@ -79,7 +83,11 @@ extern int posix_fsync(int fd);
 #define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
 #endif
 
-#endif
+#else /* ! LIBCONFIG_WINDOWS_OS */
+
+#define posix_fopen fopen
+
+#endif /* LIBCONFIG_WINDOWS_OS */
 
 #if defined(LIBCONFIG_WINDOWS_OS) || defined(LIBCONFIG_MINGW_OS)
 

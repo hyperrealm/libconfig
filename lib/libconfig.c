@@ -720,7 +720,7 @@ int config_read_file(config_t *config, const char *filename)
      first 0x1A byte on Windows, which would silently discard the rest of
      the configuration. The scanner ignores carriage returns, so CRLF line
      endings are handled either way. */
-  stream = fopen(filename, "rb");
+  stream = posix_fopen(filename, "rb");
   if(stream != NULL)
   {
     /* On some operating systems, fopen() succeeds on a directory. */
@@ -765,7 +765,7 @@ int config_write_file(config_t *config, const char *filename)
   config_assert(config != NULL);
   config_assert(filename != NULL);
 
-  stream = fopen(filename, "wt");
+  stream = posix_fopen(filename, "wt");
   if(stream == NULL)
   {
     config->error_text = __io_error;

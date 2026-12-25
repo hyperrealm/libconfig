@@ -26,6 +26,7 @@
 
 #include <errno.h>
 #include <io.h>
+#include <stdlib.h>
 
 int posix_fsync(int fd)
 {
@@ -55,6 +56,48 @@ int posix_fsync(int fd)
   }
 
   return(0);
+}
+
+/* ------------------------------------------------------------------------- */
+
+/* File names are UTF-8, as on other platforms, but fopen() takes names in
+   the ANSI code page. Convert the name and mode and use _wfopen() instead.
+   A name that is not valid UTF-8 is passed to fopen() unchanged. */
+
+FILE *posix_fopen(const char *path, const char *mode)
+{
+  wchar_t *wpath, *wmode;
+  int path_len, mode_len;
+  FILE *stream = NULL;
+
+  path_len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1,
+                                 NULL, 0);
+  mode_len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, mode, -1,
+                                 NULL, 0);
+  if((path_len <= 0) || (mode_len <= 0))
+    return(fopen(path, mode));
+
+  wpath = (wchar_t *)malloc(path_len * sizeof(wchar_t));
+  wmode = (wchar_t *)malloc(mode_len * sizeof(wchar_t));
+  if(!wpath || !wmode)
+  {
+    free(wpath);
+    free(wmode);
+    errno = ENOMEM;
+    return(NULL);
+  }
+
+  if((MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wpath,
+                          path_len) != 0)
+     && (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, mode, -1, wmode,
+                             mode_len) != 0))
+    stream = _wfopen(wpath, wmode);
+  else
+    errno = EINVAL;
+
+  free(wpath);
+  free(wmode);
+  return(stream);
 }
 
 #endif /* LIBCONFIG_WINDOWS_OS */
