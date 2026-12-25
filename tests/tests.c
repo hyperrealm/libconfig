@@ -2026,6 +2026,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, BinaryIntegerRoundTrip);
   TT_SUITE_TEST(LibConfigTests, AutoConvertIntegerToFloat);
   TT_SUITE_TEST(LibConfigTests, WriteLargeFloat);
+  TT_SUITE_TEST(LibConfigTests, FloatPrecisionClamp);
   TT_SUITE_TEST(LibConfigTests, OverflowingFloatLiteral);
   TT_SUITE_TEST(LibConfigTests, AutoConvertFloatToInteger);
   TT_SUITE_TEST(LibConfigTests, SetterArgumentAliasing);
