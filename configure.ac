@@ -158,7 +158,7 @@ AC_CONFIG_FILES([Makefile
 	lib/libconfig.pc
 	lib/libconfig++.pc
 	lib/libconfigConfig.cmake
-	lib/libconfig++Config.cmake
+	lib/libconfig++Config.cmake:lib/libconfigConfig.cmake.in
 	doc/Makefile
 	examples/Makefile
 	examples/c/Makefile
