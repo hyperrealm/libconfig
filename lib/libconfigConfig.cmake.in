@@ -1,7 +1,40 @@
-set(LIBCONFIG_FOUND 1)
-set(LIBCONFIG_VERSION "1.7")
-set(LIBCONFIG_LIBRARIES "config")
-set(LIBCONFIG_LIBRARY_DIRS "@libdir@")
-set(LIBCONFIG_LDFLAGS "")
-set(LIBCONFIG_INCLUDE_DIRS "@includedir@")
-set(LIBCONFIG_CFLAGS "")
+# Autoconf installs this template as both libconfigConfig.cmake and
+# libconfig++Config.cmake. Keep its prefix variables local to the function.
+function(_libconfig_import target vars)
+  set(prefix "@prefix@")
+  set(exec_prefix "@exec_prefix@")
+  file(RELATIVE_PATH include_rel "@libdir@" "@includedir@")
+  get_filename_component(libdir "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+  get_filename_component(includedir "${libdir}/${include_rel}" ABSOLUTE)
+
+  # Reconfigure against the selected installation even if the prefix changed.
+  find_library(_libconfig_path NAMES "${target}" PATHS "${libdir}" NO_DEFAULT_PATH)
+  set(location "${_libconfig_path}")
+  unset(_libconfig_path CACHE)
+  if(NOT location)
+    set(lib${target}_FOUND FALSE PARENT_SCOPE)
+    set(${vars}_FOUND 0 PARENT_SCOPE)
+    return()
+  endif()
+
+  if(NOT TARGET ${target})
+    add_library(${target} UNKNOWN IMPORTED)
+    set_target_properties(${target} PROPERTIES
+      IMPORTED_LOCATION "${location}"
+      INTERFACE_INCLUDE_DIRECTORIES "${includedir}")
+  endif()
+
+  set(${vars}_FOUND 1 PARENT_SCOPE)
+  set(${vars}_VERSION "@VERSION@" PARENT_SCOPE)
+  set(${vars}_LIBRARIES "${target}" PARENT_SCOPE)
+  set(${vars}_LIBRARY_DIRS "${libdir}" PARENT_SCOPE)
+  set(${vars}_INCLUDE_DIRS "${includedir}" PARENT_SCOPE)
+  set(${vars}_LDFLAGS "" PARENT_SCOPE)
+  set(${vars}_CFLAGS "" PARENT_SCOPE)
+endfunction()
+
+if(CMAKE_CURRENT_LIST_FILE MATCHES "/libconfig[+][+]Config[.]cmake$")
+  _libconfig_import(config++ LIBCONFIG++)
+else()
+  _libconfig_import(config LIBCONFIG)
+endif()
