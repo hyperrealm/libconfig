@@ -15,6 +15,9 @@
 /* Define to 1 if you have the 'newlocale' function. */
 #undef HAVE_NEWLOCALE
 
+/* Define if libpcre2-8 is available */
+#undef HAVE_PCRE2
+
 /* Define to 1 if you have the <stdint.h> header file. */
 #undef HAVE_STDINT_H
 

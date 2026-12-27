@@ -175,12 +175,22 @@ char *libconfig_strdup(const char *str)
 
   if(str)
   {
-    copy = strdup(str);
-    if(!copy)
+    size_t len = strlen(str);
+    copy = libconfig_malloc(len + 1);
+    if(copy)
+      strcpy(copy, str);
+    else
       libconfig_fatal_error(__libconfig_malloc_failure_message);
   }
 
   return(copy);
+}
+
+/* ------------------------------------------------------------------------- */
+
+void libconfig_free(void *ptr)
+{
+  free(ptr);
 }
 
 /* ------------------------------------------------------------------------- */

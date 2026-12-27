@@ -2367,3 +2367,100 @@ int config_setting_is_aggregate(const config_setting_t *setting)
 }
 
 /* ------------------------------------------------------------------------- */
+
+const char *config_setting_make_path(const config_setting_t *setting)
+{
+  const config_setting_t *cur = setting, *prev = NULL;
+  size_t total_len = 0;
+  char *path, *write;
+  const char *name;
+  
+  if(!setting)
+    return NULL;
+
+  if(config_setting_is_root(setting))
+    return(libconfig_strdup(""));
+
+  /* Pass 1: calculate exact length and validate nodes. */
+
+  while(cur && !config_setting_is_root(cur))
+  {
+    const config_setting_t *parent = config_setting_parent(cur);
+    int parent_type = parent ? config_setting_type(parent) : CONFIG_TYPE_NONE;
+
+    if(parent_type == CONFIG_TYPE_ARRAY || parent_type == CONFIG_TYPE_LIST)
+    {
+      int digits;
+      
+      int idx = config_setting_index(cur);
+      if(idx < 0)
+        return(NULL);
+
+      digits = snprintf(NULL, 0, "%d", idx);
+      if(digits < 0)
+        return(NULL);
+
+      total_len += 2 + (size_t)digits; /* '[' + idx + ']' */
+    }
+    else
+    {
+      name = config_setting_name(cur);
+      if(!name)
+        return(NULL);
+
+      total_len += strlen(name);
+      if(prev != NULL)
+        total_len += 1; /* '.' before the child we walked up from */
+    }
+
+    prev = cur;
+    cur = parent;
+  }
+
+  path = libconfig_malloc(total_len + 1);
+  if(!path)
+    return(NULL);
+
+  /* Pass 2: write backwards from the end of `out`. */
+  write = path + total_len;
+  *write = '\0';
+
+  cur = setting;
+  prev = NULL;
+
+  while(cur && !config_setting_is_root(cur))
+  {
+    const config_setting_t *parent = config_setting_parent(cur);
+    int parent_type = parent ? config_setting_type(parent) : CONFIG_TYPE_NONE;
+
+    if((parent_type == CONFIG_TYPE_ARRAY)
+       || (parent_type == CONFIG_TYPE_LIST))
+    {
+      int idx = config_setting_index(cur);
+      int digits = snprintf(NULL, 0, "%d", idx);
+      write -= (size_t)digits + 2;
+      snprintf(write, (size_t)digits + 3, "[%d]", idx);
+    }
+    else
+    {
+      size_t len;
+
+      if(prev != NULL)
+      {
+        write -= 1;
+        *write = '.';
+      }
+      name = config_setting_name(cur);
+      len = strlen(name);
+      write -= len;
+      memcpy(write, name, len);
+    }
+
+    prev = cur;
+    cur = parent;
+  }
+
+  return(path);
+}
+
+/* ------------------------------------------------------------------------- */

@@ -311,6 +311,9 @@ extern LIBCONFIG_API int config_setting_is_aggregate(
   /* const config_setting_t * */ S)             \
   ((S)->name)
 
+extern LIBCONFIG_API const char *config_setting_make_path(
+  const config_setting_t *setting);
+
 #define /* config_setting_t * */ config_setting_parent( \
   /* const config_setting_t * */ S)                     \
   ((S)->parent)
@@ -392,6 +395,13 @@ extern LIBCONFIG_API int config_lookup_string(const config_t *config,
 
 #define /* config_error_t */ config_error_type(/* const config_t * */ C) \
   ((C)->error_type)
+
+// For use by auxiliary libraries.
+extern LIBCONFIG_API void *libconfig_malloc(size_t size);
+extern LIBCONFIG_API void *libconfig_calloc(size_t nmemb, size_t size);
+extern LIBCONFIG_API void *libconfig_realloc(void *ptr, size_t size);
+extern LIBCONFIG_API char *libconfig_strdup(const char *str);
+extern LIBCONFIG_API void libconfig_free(void *ptr);
 
 #ifdef __cplusplus
 }

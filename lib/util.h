@@ -46,6 +46,7 @@ extern void *libconfig_reallocarray(void *ptr, size_t nmemb, size_t size);
 extern size_t libconfig_size_add(size_t a, size_t b);
 
 #define __new(T) (T *)libconfig_calloc(1, sizeof(T)) /* zeroed */
+#define __newa(T, N) (T *)libconfig_calloc((N), sizeof(T)) /* zeroed */
 #define __delete(P) free((void *)(P))
 #define __zero(P) memset((void *)(P), 0, sizeof(*P))
 #define __lengthof(A) (sizeof(A) / sizeof(A[0]))

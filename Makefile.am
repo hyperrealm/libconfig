@@ -1,7 +1,7 @@
 
 ACLOCAL_AMFLAGS = -I m4
 
-SUBDIRS = lib
+SUBDIRS = lib schema
 
 if BUILDDOC
 SUBDIRS += doc

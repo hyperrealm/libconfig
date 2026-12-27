@@ -1525,6 +1525,15 @@ setting is destroyed; the string must not be freed by the caller.
 
 @end deftypefun
 
+@deftypefun {const char *} config_setting_make_path (@w{const config_setting_t * @var{setting}})
+@b{Since @i{v1.9}}
+
+This function constructs and returns a complete path for the given
+@var{setting}. The path is dynamically allocated and must eventually
+be freed by the caller.
+
+@end deftypefun
+
 @deftypefun {config_setting_t *} config_setting_parent (@w{const config_setting_t * @var{setting}})
 
 This function returns the parent setting of the given @var{setting},

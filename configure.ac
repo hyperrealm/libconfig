@@ -7,6 +7,8 @@ AC_CANONICAL_TARGET
 AM_INIT_AUTOMAKE
 AC_CONFIG_HEADERS(ac_config.h)
 
+PKG_PROG_PKG_CONFIG
+
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])])
 
 AC_MSG_NOTICE([libconfig - made with pride in Colorado])
@@ -80,6 +82,24 @@ AC_C_CONST
 dnl Checks for functions
 
 AC_CHECK_FUNCS([newlocale uselocale freelocale strtod_l])
+
+dnl Checks for PCRE2
+
+AC_ARG_WITH([pcre2],
+    [AS_HELP_STRING([--with-pcre2],
+        [enable regex support using PCRE2 @<:@default=check@:>@])],
+    [],
+    [with_pcre2=check])
+
+AS_IF([test "x$with_pcre2" != "xno"],
+    [PKG_CHECK_MODULES([PCRE2], [libpcre2-8],
+        [have_pcre2=yes
+         AC_DEFINE([HAVE_PCRE2], [1], [Define if libpcre2-8 is available])],
+        [have_pcre2=no
+         AS_IF([test "x$with_pcre2" = "xyes"],
+             [AC_MSG_ERROR([--with-pcre2 was given, but libpcre2-8 was not found])])])])
+
+AM_CONDITIONAL([USE_PCRE2], [test "x$have_pcre2" = "xyes"])
 
 dnl Package options
 
@@ -159,6 +179,9 @@ AC_CONFIG_FILES([Makefile
 	lib/libconfig++.pc
 	lib/libconfigConfig.cmake
 	lib/libconfig++Config.cmake:lib/libconfigConfig.cmake.in
+	schema/Makefile
+	schema/lib/Makefile
+	schema/validator/Makefile
 	doc/Makefile
 	examples/Makefile
 	examples/c/Makefile
