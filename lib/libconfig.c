@@ -1259,6 +1259,29 @@ int config_setting_lookup_bool(const config_setting_t *setting,
 
 /* ------------------------------------------------------------------------- */
 
+int config_setting_lookup_time_interval(const config_setting_t *setting,
+                                        const char *name,
+                                        config_time_interval_t *value)
+{
+  config_setting_t *member;
+
+  config_assert(setting != NULL);
+  config_assert(name != NULL);
+  config_assert(value != NULL);
+
+  member = config_setting_get_member(setting, name);
+  if(! member)
+    return(CONFIG_FALSE);
+
+  if(config_setting_type(member) != CONFIG_TYPE_TIME_INTERVAL)
+    return(CONFIG_FALSE);
+
+  *value = config_setting_get_time_interval(member);
+  return(CONFIG_TRUE);
+}
+
+/* ------------------------------------------------------------------------- */
+
 int config_setting_set_int(config_setting_t *setting, int value)
 {
   config_assert(setting != NULL);
