@@ -47,5 +47,11 @@ EXTRA_DIST = \
 dist-hook:
 	rm -rf `find $(distdir)/contrib -name .svn`
 
+test_programs = ./libconfig_tests
+
+if BUILDCXX
+test_programs += ./libconfig_cxx_tests
+endif
+
 test:
-	cd tests && ./libconfig_tests
+	cd tests && for t in $(test_programs); do $$t || exit 1; done
