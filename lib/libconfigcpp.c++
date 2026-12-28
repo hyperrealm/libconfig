@@ -704,6 +704,10 @@ Setting::Setting(config_setting_t *setting)
       _type = TypeFloat;
       break;
 
+    case CONFIG_TYPE_TIME_INTERVAL:
+      _type = TypeTimeInterval;
+      break;
+
     case CONFIG_TYPE_STRING:
       _type = TypeString;
       break;
