@@ -363,11 +363,7 @@ static void __config_write_value(const config_t *config,
 
 /* ------------------------------------------------------------------------- */
 
-/* Name index for large groups: looking a setting up by name, which
-   happens for every setting added, used to scan the whole group, so
-   parsing n settings took O(n^2) time. Groups at or above the
-   threshold get a hash index (load at most 0.7, dropped if the group
-   shrinks below the threshold); smaller groups keep the linear scan. */
+/* Large groups get a name hash index, so parsing stays linear. */
 #define CONFIG_LIST_HASH_THRESHOLD 64
 
 static unsigned long long __config_list_splitmix64(unsigned long long x)
