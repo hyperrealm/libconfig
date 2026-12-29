@@ -2170,6 +2170,8 @@ TT_TEST(TimeIntervalElementValidation)
 
 /* ------------------------------------------------------------------------- */
 
+static void LiteralStringNulByte(void);
+
 int main(int argc, char **argv)
 {
   int failures;
@@ -2220,6 +2222,8 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, StringFormatInListsAndArrays);
   TT_SUITE_TEST(LibConfigTests, TimeIntervalValidation);
   TT_SUITE_TEST(LibConfigTests, TimeIntervalElementValidation);
+	TT_SUITE_TEST(LibConfigTests, LiteralStringNulByte);
+	
   TT_SUITE_RUN(LibConfigTests);
   failures = TT_SUITE_NUM_FAILURES(LibConfigTests);
   TT_SUITE_END(LibConfigTests);
@@ -2228,4 +2232,28 @@ int main(int argc, char **argv)
     return EXIT_FAILURE;
 
   return EXIT_SUCCESS;
+}
+
+
+/* ------------------------------------------------------------------------- */
+
+TT_TEST(LiteralStringNulByte)
+{
+  config_t cfg;
+  const char *value = NULL;
+  static const char nul_input[] = "a = 'ab\0cd';\n";
+
+  /* A literal NUL byte inside a single-quoted literal string must be
+   * rejected, not silently truncate the value to "ab". */
+  write_file_bytes("temp.cfg", nul_input, sizeof(nul_input) - 1);
+  config_init(&cfg);
+  TT_ASSERT(!config_read_file(&cfg, "temp.cfg"));
+  config_destroy(&cfg);
+
+  /* Control: the same literal string without the NUL byte parses whole. */
+  config_init(&cfg);
+  TT_ASSERT(config_read_string(&cfg, "a = 'abcd';"));
+  TT_ASSERT(config_lookup_string(&cfg, "a", &value));
+  TT_ASSERT(value && (strcmp(value, "abcd") == 0));
+  config_destroy(&cfg);
 }
