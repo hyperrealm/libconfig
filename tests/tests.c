@@ -2247,13 +2247,14 @@ TT_TEST(LiteralStringNulByte)
    * rejected, not silently truncate the value to "ab". */
   write_file_bytes("temp.cfg", nul_input, sizeof(nul_input) - 1);
   config_init(&cfg);
-  TT_ASSERT(!config_read_file(&cfg, "temp.cfg"));
+  TT_ASSERT_FALSE(config_read_file(&cfg, "temp.cfg"));
   config_destroy(&cfg);
 
   /* Control: the same literal string without the NUL byte parses whole. */
   config_init(&cfg);
-  TT_ASSERT(config_read_string(&cfg, "a = 'abcd';"));
-  TT_ASSERT(config_lookup_string(&cfg, "a", &value));
-  TT_ASSERT(value && (strcmp(value, "abcd") == 0));
+  TT_ASSERT_TRUE(config_read_string(&cfg, "a = 'abcd';"));
+  TT_ASSERT_TRUE(config_lookup_string(&cfg, "a", &value));
+  TT_ASSERT_PTR_NOTNULL(value);
+  TT_EXPECT_STR_EQ(value, "abcd");  	
   config_destroy(&cfg);
 }
