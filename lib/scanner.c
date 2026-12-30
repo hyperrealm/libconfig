@@ -1465,7 +1465,7 @@ YY_RULE_SETUP
 					libconfig_scanctx_discard_string(yyextra);
 					BEGIN INITIAL;
 					return(TOK_ERROR);
-				} else {
+				}
 					
 {
                    libconfig_scanctx_append_string(yyextra, yytext);
