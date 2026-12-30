@@ -33,7 +33,13 @@ void libconfig_strvec_append(strvec_t *vec, const char *s)
 {
   if(vec->length == vec->capacity)
   {
-    vec->capacity = libconfig_size_add(vec->capacity, CHUNK_SIZE);
+    /* Double the capacity rather than adding a fixed CHUNK_SIZE, so that
+     * appending stays amortized constant time instead of copying the whole
+     * vector every CHUNK_SIZE entries.
+     */
+    vec->capacity = ((vec->capacity == 0)
+                     ? (size_t)CHUNK_SIZE
+                     : libconfig_size_add(vec->capacity, vec->capacity));
     vec->strings = (const char **)libconfig_reallocarray(
         (void *)vec->strings,
         libconfig_size_add(vec->capacity, 1), /* add 1 for NULL */

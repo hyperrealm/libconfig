@@ -545,6 +545,84 @@ TT_TEST(ListGrowAndRemove)
 
 /* ------------------------------------------------------------------------- */
 
+TT_TEST(ListRegrowAfterRemovals)
+{
+  config_t cfg;
+  config_setting_t *array, *list, *group, *setting;
+  char name[16];
+  int i;
+
+  config_init(&cfg);
+  array = config_setting_add(config_root_setting(&cfg), "array",
+                             CONFIG_TYPE_ARRAY);
+  list = config_setting_add(config_root_setting(&cfg), "list",
+                            CONFIG_TYPE_LIST);
+  group = config_setting_add(config_root_setting(&cfg), "group",
+                             CONFIG_TYPE_GROUP);
+  TT_ASSERT_PTR_NOTNULL(array);
+  TT_ASSERT_PTR_NOTNULL(list);
+  TT_ASSERT_PTR_NOTNULL(group);
+
+  /* Grow past several allocation boundaries. */
+  for(i = 0; i < 300; ++i)
+  {
+    TT_ASSERT_PTR_NOTNULL(config_setting_set_int_elem(array, -1, i));
+    TT_ASSERT_PTR_NOTNULL(config_setting_set_int_elem(list, -1, i));
+
+    snprintf(name, sizeof(name), "s%d", i);
+    setting = config_setting_add(group, name, CONFIG_TYPE_INT);
+    TT_ASSERT_PTR_NOTNULL(setting);
+    TT_ASSERT_TRUE(config_setting_set_int(setting, i));
+  }
+
+  /* Shrink back below those boundaries. The element storage is not
+     reallocated on removal, so the capacity has to stay consistent with the
+     shortened length. */
+  for(i = 0; i < 280; ++i)
+  {
+    TT_ASSERT_TRUE(config_setting_remove_elem(array, 0));
+    TT_ASSERT_TRUE(config_setting_remove_elem(list, 0));
+
+    snprintf(name, sizeof(name), "s%d", i);
+    TT_ASSERT_TRUE(config_setting_remove(group, name));
+  }
+  TT_ASSERT_INT_EQ(20, config_setting_length(array));
+  TT_ASSERT_INT_EQ(20, config_setting_length(list));
+  TT_ASSERT_INT_EQ(20, config_setting_length(group));
+
+  /* Grow past them again. */
+  for(i = 300; i < 600; ++i)
+  {
+    TT_ASSERT_PTR_NOTNULL(config_setting_set_int_elem(array, -1, i));
+    TT_ASSERT_PTR_NOTNULL(config_setting_set_int_elem(list, -1, i));
+
+    snprintf(name, sizeof(name), "s%d", i);
+    setting = config_setting_add(group, name, CONFIG_TYPE_INT);
+    TT_ASSERT_PTR_NOTNULL(setting);
+    TT_ASSERT_TRUE(config_setting_set_int(setting, i));
+  }
+  TT_ASSERT_INT_EQ(320, config_setting_length(array));
+  TT_ASSERT_INT_EQ(320, config_setting_length(list));
+  TT_ASSERT_INT_EQ(320, config_setting_length(group));
+
+  /* Every surviving element is still readable and in order: 280..599. */
+  for(i = 0; i < 320; ++i)
+  {
+    TT_EXPECT_INT_EQ(280 + i, config_setting_get_int_elem(array, i));
+    TT_EXPECT_INT_EQ(280 + i, config_setting_get_int_elem(list, i));
+
+    setting = config_setting_get_elem(group, i);
+    TT_ASSERT_PTR_NOTNULL(setting);
+    snprintf(name, sizeof(name), "s%d", 280 + i);
+    TT_EXPECT_STR_EQ(name, config_setting_name(setting));
+    TT_EXPECT_INT_EQ(280 + i, config_setting_get_int(setting));
+  }
+
+  config_destroy(&cfg);
+}
+
+/* ------------------------------------------------------------------------- */
+
 TT_TEST(LongStrings)
 {
   char part1[301], part2[201], expected[512], text[600];
@@ -2187,6 +2265,7 @@ int main(int argc, char **argv)
   TT_SUITE_TEST(LibConfigTests, BigInt7);
   TT_SUITE_TEST(LibConfigTests, RemoveSetting);
   TT_SUITE_TEST(LibConfigTests, ListGrowAndRemove);
+  TT_SUITE_TEST(LibConfigTests, ListRegrowAfterRemovals);
   TT_SUITE_TEST(LibConfigTests, LongStrings);
   TT_SUITE_TEST(LibConfigTests, IncludeFiles);
   TT_SUITE_TEST(LibConfigTests, EscapedStrings);
