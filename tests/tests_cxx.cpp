@@ -26,6 +26,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 
 #include <libconfig.h++>
 
@@ -143,12 +144,51 @@ static void TimeIntervalSettings()
 
 /* ------------------------------------------------------------------------- */
 
+static void StringLookups()
+{
+  Config cfg;
+
+  cfg.readString("name = \"libconfig\";\ngroup = { inner = \"value\"; };");
+
+  std::string value;
+  EXPECT(cfg.lookupValue("name", value));
+  EXPECT(value == "libconfig");
+
+  value.clear();
+  EXPECT(cfg.lookupValue("group.inner", value));
+  EXPECT(value == "value");
+
+  value.clear();
+  EXPECT(cfg.lookup("group").lookupValue("inner", value));
+  EXPECT(value == "value");
+
+  /* A missing setting or one of another type is not a match. */
+  value = "unchanged";
+  EXPECT(!cfg.lookupValue("missing", value));
+  EXPECT(!cfg.lookup("group").lookupValue("missing", value));
+  EXPECT(!cfg.lookupValue("group", value));
+  EXPECT(value == "unchanged");
+
+  /* A string setting that has not been given a value reads as empty. */
+  cfg.getRoot().add("unset", Setting::TypeString);
+  value = "unchanged";
+  EXPECT(cfg.lookupValue("unset", value));
+  EXPECT(value.empty());
+
+  const char *cvalue = NULL;
+  EXPECT(cfg.lookupValue("name", cvalue));
+  EXPECT(cvalue != NULL && std::string(cvalue) == "libconfig");
+}
+
+/* ------------------------------------------------------------------------- */
+
 int main(int argc, char **argv)
 {
   (void)argc;
   (void)argv;
 
   TimeIntervalSettings();
+  StringLookups();
 
   if(failures)
   {

@@ -596,7 +596,7 @@ bool Config::exists(const char *path) const
   try                                           \
   {                                             \
     Setting &s = lookup(P);                     \
-    V = (T)s;                                   \
+    V = s.operator T();                         \
     return(true);                               \
   }                                             \
   catch(const ConfigException &)                \
@@ -1135,7 +1135,7 @@ Setting & Setting::operator[](int i) const
   try                                           \
   {                                             \
     Setting &s = operator[](K);                 \
-    V = (T)s;                                   \
+    V = s.operator T();                         \
     return(true);                               \
   }                                             \
   catch(const ConfigException &)                \
