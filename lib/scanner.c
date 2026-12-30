@@ -1455,6 +1455,18 @@ case YY_STATE_EOF(LITERAL_STRING):
 case 24:
 YY_RULE_SETUP
 #line 131 "scanner.l"
+	            if(strlen(yytext) != (size_t)yyleng) {
+					  yyextra->config->error_text =
+						      "NUL byte is not allowed in literal strings";
+					yyextra->config->error_file =
+						  libconfig_scanctx_current_filename(yyextra);
+					yyextra->config->error_line =
+						  libconfig_yyget_lineno(yyscanner);
+					libconfig_scanctx_discard_string(yyextra);
+					BEGIN INITIAL;
+					return(TOK_ERROR);
+				} else {
+					
 {
                    libconfig_scanctx_append_string(yyextra, yytext);
                    }
