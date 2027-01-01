@@ -180,6 +180,50 @@ static void StringLookups()
   EXPECT(cvalue != NULL && std::string(cvalue) == "libconfig");
 }
 
+static void AddTimeIntervalsToArray()
+{
+  Config cfg;
+
+  /* A time interval can start a new, empty array, like other scalars. */
+  Setting &array = cfg.getRoot().add("intervals", Setting::TypeArray);
+  try
+  {
+    Setting &first = array.add(Setting::TypeTimeInterval);
+    EXPECT(first.getType() == Setting::TypeTimeInterval);
+
+    TimeInterval value = first;
+    EXPECT(value.seconds == 0);
+    EXPECT(value.nanoseconds == 0);
+
+    first = TimeInterval(90, 0);
+    array.add(Setting::TypeTimeInterval) = TimeInterval(1, 500000000L);
+  }
+  catch(const SettingTypeException &)
+  {
+    FAIL("adding a time interval to an empty array threw SettingTypeException");
+  }
+
+  EXPECT(array.getLength() == 2);
+  if(array.getLength() == 2)
+  {
+    TimeInterval second = array[1];
+    EXPECT(second.seconds == 1);
+    EXPECT(second.nanoseconds == 500000000L);
+  }
+
+  /* The array still only takes elements of its type. */
+  bool threw = false;
+  try
+  {
+    array.add(Setting::TypeInt);
+  }
+  catch(const SettingTypeException &)
+  {
+    threw = true;
+  }
+  EXPECT(threw);
+}
+
 /* ------------------------------------------------------------------------- */
 
 int main(int argc, char **argv)
@@ -189,6 +233,7 @@ int main(int argc, char **argv)
 
   TimeIntervalSettings();
   StringLookups();
+  AddTimeIntervalsToArray();
 
   if(failures)
   {
