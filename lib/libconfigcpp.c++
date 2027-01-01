@@ -1362,7 +1362,8 @@ Setting & Setting::add(Setting::Type type)
     else
     {
       if((type != TypeInt) && (type != TypeInt64) && (type != TypeFloat)
-         && (type != TypeString) && (type != TypeBoolean))
+         && (type != TypeTimeInterval) && (type != TypeString)
+         && (type != TypeBoolean))
         throw SettingTypeException(*this, idx);
     }
   }
@@ -1388,6 +1389,10 @@ Setting & Setting::add(Setting::Type type)
 
     case TypeFloat:
       ns = 0.0;
+      break;
+
+    case TypeTimeInterval:
+      ns = TimeInterval(0, 0);
       break;
 
     case TypeString:
