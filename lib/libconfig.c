@@ -372,12 +372,23 @@ static void __config_write_value(const config_t *config,
 
 static void __config_list_add(config_list_t *list, config_setting_t *setting)
 {
-  if((list->length % CHUNK_SIZE) == 0)
+  /* config_list_t has no capacity member, so the capacity has to be a
+   * function of the length alone: it is CHUNK_SIZE while the list is short,
+   * and the next power of two after that. Growing by a fixed CHUNK_SIZE
+   * instead reallocated every CHUNK_SIZE elements and copied the whole
+   * element array each time, which made filling an array, list or group
+   * quadratic in the number of elements.
+   */
+  if((list->length == 0)
+     || ((list->length >= CHUNK_SIZE)
+         && ((list->length & (list->length - 1)) == 0)))
   {
+    size_t capacity = ((list->length == 0)
+                       ? (size_t)CHUNK_SIZE
+                       : libconfig_size_add(list->length, list->length));
+
     list->elements = (config_setting_t **)libconfig_reallocarray(
-      list->elements,
-      libconfig_size_add(list->length, CHUNK_SIZE),
-      sizeof(config_setting_t *));
+      list->elements, capacity, sizeof(config_setting_t *));
   }
 
   list->elements[list->length] = setting;
