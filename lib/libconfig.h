@@ -115,6 +115,12 @@ typedef struct config_list_t
 {
   unsigned int length;
   config_setting_t **elements;
+  /* Appended fields: capacity is the allocated size of elements, and
+     hash/hash_size form a lazily built name index for large groups
+     (NULL/0 when absent). Existing fields keep their offsets. */
+  unsigned int capacity;
+  unsigned int hash_size;
+  config_setting_t **hash;
 } config_list_t;
 
 typedef const char ** (*config_include_fn_t)(struct config_t *,
