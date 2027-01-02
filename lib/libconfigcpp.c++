@@ -851,7 +851,11 @@ Setting::operator int() const
 
   assertType(TypeInt);
 
-  return(config_setting_get_int(_setting));
+  int val;
+  if(! config_setting_get_int_safe(_setting, &val))
+    throw SettingRangeException(*this);
+
+  return(val);
 }
 
 // ---------------------------------------------------------------------------
@@ -869,8 +873,10 @@ Setting::operator unsigned int() const
 
   assertType(TypeInt);
 
-  int v = config_setting_get_int(_setting);
-  if(v < 0)
+  // A float may fit an unsigned int but not an int, so read it as 64-bit.
+  long long v;
+  if(! config_setting_get_int64_safe(_setting, &v)
+     || (v < 0) || (v > UINT32_MAX))
     throw SettingRangeException(*this);
 
   return(static_cast<unsigned int>(v));
@@ -905,7 +911,11 @@ Setting::operator long long() const
 
   assertType(TypeInt64);
 
-  return(config_setting_get_int64(_setting));
+  long long val;
+  if(! config_setting_get_int64_safe(_setting, &val))
+    throw SettingRangeException(*this);
+
+  return(val);
 }
 
 // ---------------------------------------------------------------------------
@@ -923,8 +933,8 @@ Setting::operator unsigned long long() const
 
   assertType(TypeInt64);
 
-  long long v = config_setting_get_int64(_setting);
-  if(v < 0)
+  long long v;
+  if(! config_setting_get_int64_safe(_setting, &v) || (v < 0))
     throw SettingRangeException(*this);
 
   return(static_cast<unsigned long long>(v));
@@ -1001,7 +1011,11 @@ Setting & Setting::operator=(int value)
 {
   assertType(TypeInt);
 
-  config_setting_set_int(_setting, value);
+  // config_setting_set_int() does not accept a 64-bit integer setting.
+  int ok = (_type == TypeInt64) ? config_setting_set_int64(_setting, value)
+    : config_setting_set_int(_setting, value);
+  if(! ok)
+    throw SettingRangeException(*this);
 
   return(*this);
 }
@@ -1022,7 +1036,8 @@ Setting & Setting::operator=(const long long &value)
 {
   assertType(TypeInt64);
 
-  config_setting_set_int64(_setting, value);
+  if(! config_setting_set_int64(_setting, value))
+    throw SettingRangeException(*this);
 
   return(*this);
 }
@@ -1033,7 +1048,8 @@ Setting & Setting::operator=(const double &value)
 {
   assertType(TypeFloat);
 
-  config_setting_set_float(_setting, value);
+  if(! config_setting_set_float(_setting, value))
+    throw SettingRangeException(*this);
 
   return(*this);
 }
@@ -1046,7 +1062,8 @@ Setting & Setting::operator=(float value)
 
   double cvalue = static_cast<double>(value);
 
-  config_setting_set_float(_setting, cvalue);
+  if(! config_setting_set_float(_setting, cvalue))
+    throw SettingRangeException(*this);
 
   return(*this);
 }
