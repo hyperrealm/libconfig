@@ -26,6 +26,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <string>
 
 #include <libconfig.h++>
@@ -226,6 +227,163 @@ static void AddTimeIntervalsToArray()
 
 /* ------------------------------------------------------------------------- */
 
+/* Check that an expression throws a SettingRangeException. */
+#define EXPECT_RANGE_ERROR(EXPR)                                        \
+  do                                                                    \
+  {                                                                     \
+    bool threw = false;                                                 \
+    try                                                                 \
+    {                                                                   \
+      (void)(EXPR);                                                     \
+    }                                                                   \
+    catch(const SettingRangeException &)                                \
+    {                                                                   \
+      threw = true;                                                     \
+    }                                                                   \
+    if(! threw)                                                         \
+      FAIL(#EXPR " did not throw SettingRangeException");               \
+  }                                                                     \
+  while(0)
+
+/* Check that both lookupValue() methods reject a setting and leave the
+   variable alone. */
+template<typename T> static bool lookupFails(const Config &cfg,
+                                             const char *name)
+{
+  T value = 42;
+
+  return(!cfg.lookupValue(name, value)
+         && !cfg.getRoot().lookupValue(name, value)
+         && (value == 42));
+}
+
+/* Check that both lookupValue() methods produce the expected value. */
+template<typename T> static bool lookupYields(const Config &cfg,
+                                              const char *name, T expected)
+{
+  T value1 = 42, value2 = 42;
+
+  return(cfg.lookupValue(name, value1) && (value1 == expected)
+         && cfg.getRoot().lookupValue(name, value2) && (value2 == expected));
+}
+
+/* ------------------------------------------------------------------------- */
+
+static void NumericConversionRange()
+{
+  Config cfg;
+
+  cfg.setOptions(Config::OptionAutoConvert);
+  cfg.readString("huge = 1e300;\nbig = 3e9;\nsmall = 7.5;\n"
+                 "negative = -3.0;");
+
+  /* A float that does not fit the requested integer type is an error. */
+  Setting &huge = cfg.lookup("huge");
+  EXPECT_RANGE_ERROR(static_cast<int>(huge));
+  EXPECT_RANGE_ERROR(static_cast<unsigned int>(huge));
+  EXPECT_RANGE_ERROR(static_cast<long>(huge));
+  EXPECT_RANGE_ERROR(static_cast<unsigned long>(huge));
+  EXPECT_RANGE_ERROR(static_cast<long long>(huge));
+  EXPECT_RANGE_ERROR(static_cast<unsigned long long>(huge));
+
+  EXPECT(lookupFails<int>(cfg, "huge"));
+  EXPECT(lookupFails<unsigned int>(cfg, "huge"));
+  EXPECT(lookupFails<long long>(cfg, "huge"));
+  EXPECT(lookupFails<unsigned long long>(cfg, "huge"));
+
+  /* So is a negative one that is read as an unsigned integer. */
+  EXPECT(lookupFails<unsigned int>(cfg, "negative"));
+  EXPECT(lookupFails<unsigned long long>(cfg, "negative"));
+  EXPECT(lookupYields<int>(cfg, "negative", -3));
+  EXPECT(lookupYields<long long>(cfg, "negative", -3));
+
+  /* This one is too large for an int, but not for an unsigned int. */
+  EXPECT(lookupFails<int>(cfg, "big"));
+  EXPECT(lookupYields<unsigned int>(cfg, "big", 3000000000U));
+  EXPECT(lookupYields<long long>(cfg, "big", 3000000000LL));
+  EXPECT(lookupYields<unsigned long long>(cfg, "big", 3000000000ULL));
+
+  /* Values that fit are converted as before. */
+  EXPECT(lookupYields<int>(cfg, "small", 7));
+  EXPECT(lookupYields<unsigned int>(cfg, "small", 7));
+  EXPECT(lookupYields<long long>(cfg, "small", 7));
+  EXPECT(lookupYields<unsigned long long>(cfg, "small", 7));
+  EXPECT(lookupYields<double>(cfg, "huge", 1e300));
+}
+
+/* ------------------------------------------------------------------------- */
+
+static void NumericAssignmentRange()
+{
+  const double infinity = std::numeric_limits<double>::infinity();
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const char *text = "i = 7;\nl = 7L;\nf = 1.5;";
+
+  Config cfg;
+
+  cfg.setOptions(Config::OptionAutoConvert);
+  cfg.readString(text);
+
+  Setting &i = cfg.lookup("i");
+  Setting &l = cfg.lookup("l");
+  Setting &f = cfg.lookup("f");
+
+  /* A value that cannot be stored is an error, and the setting keeps its
+     old value. */
+  EXPECT_RANGE_ERROR(i = 5000000000LL);
+  EXPECT_RANGE_ERROR(i = 1e300);
+  EXPECT_RANGE_ERROR(i = 1e30f);
+  EXPECT(lookupYields<int>(cfg, "i", 7));
+
+  EXPECT_RANGE_ERROR(l = 1e300);
+  EXPECT_RANGE_ERROR(l = 1e30f);
+  EXPECT(lookupYields<long long>(cfg, "l", 7));
+
+  EXPECT_RANGE_ERROR(f = nan);
+  EXPECT_RANGE_ERROR(f = infinity);
+  EXPECT_RANGE_ERROR(f = -std::numeric_limits<float>::infinity());
+  EXPECT(lookupYields<double>(cfg, "f", 1.5));
+
+  /* Values that fit are stored, whatever the numeric type. */
+  i = 9LL;
+  EXPECT(lookupYields<int>(cfg, "i", 9));
+  i = 11.0;
+  EXPECT(lookupYields<int>(cfg, "i", 11));
+
+  l = 9;
+  EXPECT(l.getType() == Setting::TypeInt64);
+  EXPECT(lookupYields<long long>(cfg, "l", 9));
+  l = 11.0;
+  EXPECT(lookupYields<long long>(cfg, "l", 11));
+
+  f = 9;
+  EXPECT(lookupYields<double>(cfg, "f", 9.0));
+  f = 11LL;
+  EXPECT(lookupYields<double>(cfg, "f", 11.0));
+
+  /* Without automatic conversion, a different type is still a type error,
+     and a float setting still only takes finite values. */
+  Config strict;
+
+  strict.readString(text);
+
+  bool threw = false;
+  try
+  {
+    strict.lookup("i") = 5000000000LL;
+  }
+  catch(const SettingTypeException &)
+  {
+    threw = true;
+  }
+  EXPECT(threw);
+
+  EXPECT_RANGE_ERROR(strict.lookup("f") = infinity);
+  EXPECT(lookupYields<double>(strict, "f", 1.5));
+}
+
+/* ------------------------------------------------------------------------- */
+
 int main(int argc, char **argv)
 {
   (void)argc;
@@ -234,6 +392,8 @@ int main(int argc, char **argv)
   TimeIntervalSettings();
   StringLookups();
   AddTimeIntervalsToArray();
+  NumericConversionRange();
+  NumericAssignmentRange();
 
   if(failures)
   {

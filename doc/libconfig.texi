@@ -1675,9 +1675,10 @@ These methods construct @code{SettingTypeException} objects for the given @var{s
 @end deftypemethod
 
 @tindex SettingRangeException
-A @code{SettingRangeException} is thrown when an attempt is made to
-read a 64-bit integer configuration setting into an integer variable,
-and the value of that setting is outside the range of an integer.
+A @code{SettingRangeException} is thrown when the value of a numeric
+setting is outside the range of the integer type that it is being read
+into, or when a value that is being assigned to a setting is outside the
+range of values that the setting can store.
 
 @deftypemethod SettingRangeException {} SettingRangeException (@w{const Setting &@var{setting}})
 @deftypemethodx SettingRangeException {} SettingRangeException (@w{const Setting &@var{setting}}, @w{int @var{index}})
@@ -2119,10 +2120,8 @@ std::string title = config.lookup("application.window.title");
 @end cartouche
 
 Note that certain conversions can lead to loss of precision or
-clipping of values, e.g., assigning a negative value to an @i{unsigned
-int} (in which case the value will be treated as 0), or a
-double-precision value to a @i{float}. The library does not treat
-these lossy conversions as errors.
+rounding of values, e.g., assigning a double-precision value to a
+@i{float}. The library does not treat these lossy conversions as errors.
 
 Perhaps surprisingly, the following code in particular will cause a
 compiler error:
@@ -2188,6 +2187,11 @@ the value is outside the range of that type.
 The setting's value is a negative integer, and is being cast to an
 unsigned integer type such as @code{unsigned int}.
 
+@item
+The setting's value is a floating point number, automatic type
+conversion is enabled, and the value is outside the range of the integer
+type that it is being cast to.
+
 @end itemize
 
 If the assignment is invalid due to a type mismatch, a
@@ -2215,6 +2219,11 @@ of the time interval is negative, the value is rejected and a
 strings, the library makes a copy of the passed string @var{value}, so
 it may be subsequently freed or modified by the caller without
 affecting the value of the setting.
+
+A @code{SettingRangeException} is also thrown, and the setting keeps its
+previous value, if a floating point @var{value} is infinite or not a
+number, or if automatic type conversion is enabled and @var{value} is
+outside the range of the setting's integer type.
 
 The following example code looks up a (presumably) integer setting
 and changes its value:
